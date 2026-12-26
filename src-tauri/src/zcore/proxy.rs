@@ -346,10 +346,7 @@ pub fn apply_model_alias(
     let Some(current) = value.get("model").and_then(|m| m.as_str()) else {
         return body.clone();
     };
-    let Some(target) = aliases
-        .get(current)
-        .or_else(|| aliases.get(current.trim()))
-    else {
+    let Some(target) = aliases.get(current).or_else(|| aliases.get(current.trim())) else {
         return body.clone();
     };
     let Some((start, end)) = top_level_model_string_span(body) else {
@@ -448,7 +445,8 @@ fn record_request_ok(
 /// Converte a resposta do provedor em resposta do Core: mesmo status,
 /// cabecalhos filtrados e corpo em streaming (sem buffering).
 fn build_client_response(upstream: reqwest::Response) -> Response<RespBody> {
-    let status = StatusCode::from_u16(upstream.status().as_u16()).unwrap_or(StatusCode::BAD_GATEWAY);
+    let status =
+        StatusCode::from_u16(upstream.status().as_u16()).unwrap_or(StatusCode::BAD_GATEWAY);
     let out_headers = filter_response_headers(upstream.headers());
     let stream = upstream
         .bytes_stream()
@@ -513,7 +511,11 @@ pub async fn forward_with_fallback(
 
     for (idx, provider) in chain.iter().enumerate() {
         let is_last = idx + 1 == total;
-        let next_id = if is_last { "" } else { chain[idx + 1].id.as_str() };
+        let next_id = if is_last {
+            ""
+        } else {
+            chain[idx + 1].id.as_str()
+        };
 
         let credential = match crate::zcore::providers::get_credential(root, &provider.id) {
             Ok(Some(value)) if !value.is_empty() => value,
@@ -567,7 +569,8 @@ pub async fn forward_with_fallback(
             }
         };
 
-        let status = StatusCode::from_u16(upstream.status().as_u16()).unwrap_or(StatusCode::BAD_GATEWAY);
+        let status =
+            StatusCode::from_u16(upstream.status().as_u16()).unwrap_or(StatusCode::BAD_GATEWAY);
         match fallback_reason(status) {
             None => {
                 // 2xx (sucesso) ou 4xx nao-retentavel: devolve ao cliente como veio.
@@ -628,14 +631,23 @@ mod tests {
             extract_bearer(&headers(&[("authorization", "bearer token-x")])),
             Some("token-x".to_string())
         );
-        assert_eq!(extract_bearer(&headers(&[("authorization", "Basic abc")])), None);
-        assert_eq!(extract_bearer(&headers(&[("authorization", "Bearer   ")])), None);
+        assert_eq!(
+            extract_bearer(&headers(&[("authorization", "Basic abc")])),
+            None
+        );
+        assert_eq!(
+            extract_bearer(&headers(&[("authorization", "Bearer   ")])),
+            None
+        );
         assert_eq!(extract_bearer(&headers(&[])), None);
     }
 
     #[test]
     fn strips_core_v1_prefix_before_joining_provider_base() {
-        assert_eq!(strip_core_prefix("/v1/chat/completions"), "/chat/completions");
+        assert_eq!(
+            strip_core_prefix("/v1/chat/completions"),
+            "/chat/completions"
+        );
         assert_eq!(strip_core_prefix("/v1/models?x=1"), "/models?x=1");
         assert_eq!(strip_core_prefix("/v1"), "/");
         assert_eq!(strip_core_prefix("/v1?x=1"), "/?x=1");
@@ -729,7 +741,10 @@ mod tests {
         assert!(!request_has_body(&headers(&[])));
         assert!(!request_has_body(&headers(&[("content-length", "0")])));
         assert!(request_has_body(&headers(&[("content-length", "5")])));
-        assert!(request_has_body(&headers(&[("transfer-encoding", "chunked")])));
+        assert!(request_has_body(&headers(&[(
+            "transfer-encoding",
+            "chunked"
+        )])));
     }
 
     #[test]
@@ -757,7 +772,10 @@ mod tests {
             Some("meta/llama-3.1-70b"),
             "barra no nome do modelo e aceita"
         );
-        assert_eq!(extract_model(&body, &HeaderMap::new()).as_deref(), Some("meta/llama-3.1-70b"));
+        assert_eq!(
+            extract_model(&body, &HeaderMap::new()).as_deref(),
+            Some("meta/llama-3.1-70b")
+        );
         assert_eq!(extract_model(&Bytes::new(), &json), None);
         let bad_ct = headers(&[("content-type", "text/plain")]);
         assert_eq!(extract_model(&body, &bad_ct), None);
@@ -787,15 +805,17 @@ mod tests {
         let expected = Bytes::from_static(
             b"{ \"stream\" : false, \"model\" : \"nemotron-3.5\", \"messages\" : [ {\"role\":\"user\",\"content\":\"oi\"} ] }",
         );
-        assert_eq!(mapped, expected, "somente o valor de model muda; demais bytes ficam intactos");
+        assert_eq!(
+            mapped, expected,
+            "somente o valor de model muda; demais bytes ficam intactos"
+        );
         let value: serde_json::Value = serde_json::from_slice(&mapped).unwrap();
         assert_eq!(value["model"], "nemotron-3.5");
         assert_eq!(value["messages"][0]["content"], "oi");
         assert_eq!(value["stream"], false);
         // Chave `model` aninhada nao e alterada; so o campo de nivel superior.
-        let nested = Bytes::from_static(
-            b"{\"messages\":[{\"model\":\"gpt-4\"}],\"model\":\"gpt-4\"}",
-        );
+        let nested =
+            Bytes::from_static(b"{\"messages\":[{\"model\":\"gpt-4\"}],\"model\":\"gpt-4\"}");
         let mapped_nested = apply_model_alias(&nested, &json, &aliases(&[("gpt-4", "real")]));
         assert_eq!(
             mapped_nested,
@@ -818,10 +838,17 @@ mod tests {
         let mapped = apply_model_alias(&body, &form, &aliases(&[("gpt-4", "nemotron-3.5")]));
         assert_eq!(mapped, body);
         let text = headers(&[("content-type", "text/plain")]);
-        assert_eq!(apply_model_alias(&body, &text, &aliases(&[("gpt-4", "x")])), body);
+        assert_eq!(
+            apply_model_alias(&body, &text, &aliases(&[("gpt-4", "x")])),
+            body
+        );
         let invalid_json = Bytes::from_static(b"{ nao e json");
         assert_eq!(
-            apply_model_alias(&invalid_json, &headers(&[("content-type", "application/json")]), &aliases(&[("gpt-4", "x")])),
+            apply_model_alias(
+                &invalid_json,
+                &headers(&[("content-type", "application/json")]),
+                &aliases(&[("gpt-4", "x")])
+            ),
             invalid_json
         );
     }
@@ -833,6 +860,9 @@ mod tests {
         let mapped = apply_model_alias(&body, &json, &aliases(&[]));
         assert_eq!(mapped, body);
         let no_model = Bytes::from_static(b"{\"messages\":[]}");
-        assert_eq!(apply_model_alias(&no_model, &json, &aliases(&[("gpt-4", "x")])), no_model);
+        assert_eq!(
+            apply_model_alias(&no_model, &json, &aliases(&[("gpt-4", "x")])),
+            no_model
+        );
     }
 }

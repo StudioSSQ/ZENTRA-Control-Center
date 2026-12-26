@@ -38,7 +38,9 @@ impl CoreConfig {
     pub fn validate(&self) -> Result<(), String> {
         validate_port(self.port as u32)?;
         if self.bind.trim().is_empty() {
-            return Err("bind vazio: use \"loopback4\", \"loopback6\" ou um IP literal.".to_string());
+            return Err(
+                "bind vazio: use \"loopback4\", \"loopback6\" ou um IP literal.".to_string(),
+            );
         }
         Ok(())
     }
@@ -100,9 +102,7 @@ where
             Ok(parsed) => match parsed.validate() {
                 Ok(()) => config = parsed,
                 Err(e) => {
-                    warnings.push(format!(
-                        "core.json inválido: {e} Valores padrão aplicados."
-                    ));
+                    warnings.push(format!("core.json inválido: {e} Valores padrão aplicados."));
                 }
             },
             Err(e) => {
@@ -331,7 +331,11 @@ mod tests {
         let (config, _) = load_core_config_with_env(&dir, |_| None);
         assert!(!config.enabled);
         // Preserva campos ja gravados no arquivo.
-        fs::write(dir.join(CORE_CONFIG_FILE), br#"{"enabled":false,"port":9010,"bind":"127.0.0.1"}"#).unwrap();
+        fs::write(
+            dir.join(CORE_CONFIG_FILE),
+            br#"{"enabled":false,"port":9010,"bind":"127.0.0.1"}"#,
+        )
+        .unwrap();
         save_enabled(&dir, true).expect("gravar sobre arquivo existente");
         let (config, _) = load_core_config_with_env(&dir, |_| None);
         assert!(config.enabled);

@@ -22,7 +22,10 @@ fn main() {
         println!("  config: {:?}", c.config_paths);
         println!("  data: {:?}", c.data_paths);
         let v = verify_connection(&c.manifest.id);
-        println!("  verify supported={} verified={} method={:?} sessions={:?}", v.supported, v.verified, v.method, v.sessions_visible);
+        println!(
+            "  verify supported={} verified={} method={:?} sessions={:?}",
+            v.supported, v.verified, v.method, v.sessions_visible
+        );
         println!("  verify detail: {}", v.detail);
     }
 }

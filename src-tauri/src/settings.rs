@@ -19,7 +19,12 @@ pub const SETTINGS_SCHEMA_VERSION: u32 = 1;
 /// Extrai a base numerica da versao publica (4 componentes antes do primeiro "-").
 /// Ex.: "2.1.0.0-teste.1" -> "2.1.0.0"; "2.1.0.0" -> "2.1.0.0".
 pub fn app_version_base(version: &str) -> String {
-    version.split('-').next().unwrap_or(version).trim().to_string()
+    version
+        .split('-')
+        .next()
+        .unwrap_or(version)
+        .trim()
+        .to_string()
 }
 const DATA_LOCATION_FILE: &str = "data-location.txt";
 const STARTUP_VALUE_NAME: &str = "ZENTRA Control Center";
@@ -176,8 +181,14 @@ impl GeneralSettings {
                     .to_string(),
             );
         }
-        if !matches!(out.diagnostics_level.as_str(), "error" | "warn" | "info" | "debug") {
-            return Err(format!("Nível de diagnóstico inválido: {}", out.diagnostics_level));
+        if !matches!(
+            out.diagnostics_level.as_str(),
+            "error" | "warn" | "info" | "debug"
+        ) {
+            return Err(format!(
+                "Nível de diagnóstico inválido: {}",
+                out.diagnostics_level
+            ));
         }
         Ok(out)
     }
@@ -191,9 +202,8 @@ impl AppearanceSettings {
             return Err(format!("Tema inválido: {}", out.theme));
         }
         let hex = out.accent_color.as_bytes();
-        let valid_hex = hex.len() == 7
-            && hex[0] == b'#'
-            && hex[1..].iter().all(|c| c.is_ascii_hexdigit());
+        let valid_hex =
+            hex.len() == 7 && hex[0] == b'#' && hex[1..].iter().all(|c| c.is_ascii_hexdigit());
         if !valid_hex {
             return Err("A cor de destaque deve estar no formato #RRGGBB.".to_string());
         }
@@ -370,12 +380,15 @@ pub fn manifests_dir(root: &Path) -> PathBuf {
 
 pub fn atomic_write(path: &Path, content: &[u8]) -> Result<(), String> {
     if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent).map_err(|e| format!("Falha ao criar {}: {e}", parent.display()))?;
+        fs::create_dir_all(parent)
+            .map_err(|e| format!("Falha ao criar {}: {e}", parent.display()))?;
     }
     let tmp = path.with_extension(format!("tmp-{}", std::process::id()));
     {
-        let mut file = fs::File::create(&tmp).map_err(|e| format!("Falha ao criar {}: {e}", tmp.display()))?;
-        file.write_all(content).map_err(|e| format!("Falha ao gravar {}: {e}", tmp.display()))?;
+        let mut file =
+            fs::File::create(&tmp).map_err(|e| format!("Falha ao criar {}: {e}", tmp.display()))?;
+        file.write_all(content)
+            .map_err(|e| format!("Falha ao gravar {}: {e}", tmp.display()))?;
         let _ = file.sync_all();
     }
     if let Err(e) = fs::rename(&tmp, path) {
@@ -399,12 +412,16 @@ pub fn load_general_at(root: &Path) -> (GeneralSettings, Vec<String>) {
         Ok(parsed) => match parsed.validate() {
             Ok(valid) => (valid, warnings),
             Err(e) => {
-                warnings.push(format!("settings.json inválido: {e}. Valores padrão aplicados."));
+                warnings.push(format!(
+                    "settings.json inválido: {e}. Valores padrão aplicados."
+                ));
                 (GeneralSettings::default(), warnings)
             }
         },
         Err(e) => {
-            warnings.push(format!("settings.json não pôde ser lido: {e}. Valores padrão aplicados."));
+            warnings.push(format!(
+                "settings.json não pôde ser lido: {e}. Valores padrão aplicados."
+            ));
             (GeneralSettings::default(), warnings)
         }
     }
@@ -420,12 +437,16 @@ pub fn load_appearance_at(root: &Path) -> (AppearanceSettings, Vec<String>) {
         Ok(parsed) => match parsed.validate() {
             Ok(valid) => (valid, warnings),
             Err(e) => {
-                warnings.push(format!("appearance.json inválido: {e}. Valores padrão aplicados."));
+                warnings.push(format!(
+                    "appearance.json inválido: {e}. Valores padrão aplicados."
+                ));
                 (AppearanceSettings::default(), warnings)
             }
         },
         Err(e) => {
-            warnings.push(format!("appearance.json não pôde ser lido: {e}. Valores padrão aplicados."));
+            warnings.push(format!(
+                "appearance.json não pôde ser lido: {e}. Valores padrão aplicados."
+            ));
             (AppearanceSettings::default(), warnings)
         }
     }
@@ -442,12 +463,18 @@ pub fn save_general_at(root: &Path, general: &GeneralSettings) -> Result<General
         "configuration",
         "save-general",
         "success",
-        &format!("Preferências gerais salvas (idioma={}, dicas={}, diagnóstico={}).", valid.language, valid.show_tooltips, valid.diagnostics_enabled),
+        &format!(
+            "Preferências gerais salvas (idioma={}, dicas={}, diagnóstico={}).",
+            valid.language, valid.show_tooltips, valid.diagnostics_enabled
+        ),
     );
     Ok(valid)
 }
 
-pub fn save_appearance_at(root: &Path, appearance: &AppearanceSettings) -> Result<AppearanceSettings, String> {
+pub fn save_appearance_at(
+    root: &Path,
+    appearance: &AppearanceSettings,
+) -> Result<AppearanceSettings, String> {
     let valid = appearance.validate()?;
     let json = serde_json::to_string_pretty(&valid).map_err(|e| e.to_string())?;
     atomic_write(&appearance_file(root), json.as_bytes())?;
@@ -472,9 +499,14 @@ fn hidden(cmd: &mut Command) -> &mut Command {
 
 fn run_reg(args: &[&str]) -> Result<String, String> {
     let mut cmd = Command::new("reg");
-    cmd.args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    cmd.args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
     hidden(&mut cmd);
-    let output = cmd.output().map_err(|e| format!("Não foi possível executar o reg: {e}"))?;
+    let output = cmd
+        .output()
+        .map_err(|e| format!("Não foi possível executar o reg: {e}"))?;
     if output.status.success() {
         Ok(String::from_utf8_lossy(&output.stdout).to_string())
     } else {
@@ -497,7 +529,9 @@ fn query_ui_startup() -> bool {
 }
 
 pub fn startup_status() -> StartupStatus {
-    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_default();
+    let exe = std::env::current_exe()
+        .map(|p| p.display().to_string())
+        .unwrap_or_default();
     let registered = query_ui_startup();
     let supported = cfg!(windows);
     StartupStatus {
@@ -527,17 +561,34 @@ pub fn set_ui_startup(enabled: bool) -> Result<StartupStatus, String> {
     }
     #[cfg(windows)]
     {
-        let exe = std::env::current_exe().map_err(|e| format!("Caminho do executável indisponível: {e}"))?;
+        let exe = std::env::current_exe()
+            .map_err(|e| format!("Caminho do executável indisponível: {e}"))?;
         let value = format!("\"{}\"", exe.display());
         if enabled {
-            run_reg(&["add", RUN_KEY, "/v", STARTUP_VALUE_NAME, "/t", "REG_SZ", "/d", &value, "/f"])
-                .map_err(|e| format!("Falha ao registrar a inicialização com o Windows: {e}"))?;
+            run_reg(&[
+                "add",
+                RUN_KEY,
+                "/v",
+                STARTUP_VALUE_NAME,
+                "/t",
+                "REG_SZ",
+                "/d",
+                &value,
+                "/f",
+            ])
+            .map_err(|e| format!("Falha ao registrar a inicialização com o Windows: {e}"))?;
         } else {
             match run_reg(&["delete", RUN_KEY, "/v", STARTUP_VALUE_NAME, "/f"]) {
                 Ok(_) => {}
-                Err(e) if e.to_lowercase().contains("não foi possível encontrar") || e.to_lowercase().contains("unable to find") => {}
+                Err(e)
+                    if e.to_lowercase().contains("não foi possível encontrar")
+                        || e.to_lowercase().contains("unable to find") => {}
                 Err(e) if e.is_empty() => {}
-                Err(e) => return Err(format!("Falha ao remover a inicialização com o Windows: {e}")),
+                Err(e) => {
+                    return Err(format!(
+                        "Falha ao remover a inicialização com o Windows: {e}"
+                    ))
+                }
             }
         }
         let root = data_dir();
@@ -548,7 +599,10 @@ pub fn set_ui_startup(enabled: bool) -> Result<StartupStatus, String> {
             "configuration",
             "set-ui-startup",
             "success",
-            &format!("Inicialização da interface com o Windows: {}.", if enabled { "ativada" } else { "desativada" }),
+            &format!(
+                "Inicialização da interface com o Windows: {}.",
+                if enabled { "ativada" } else { "desativada" }
+            ),
         );
         Ok(startup_status())
     }
@@ -571,7 +625,13 @@ fn create_shortcut_in_dir(target: &Path, lnk_path: &Path) -> Result<PathBuf, Str
         lnk_path.to_string_lossy()
     );
     let output = std::process::Command::new("powershell")
-        .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command.as_str()])
+        .args([
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command",
+            command.as_str(),
+        ])
         .output()
         .map_err(|e| format!("Falha ao executar o PowerShell: {e}"))?;
     if !output.status.success() {
@@ -599,8 +659,7 @@ pub fn create_desktop_shortcut() -> Result<String, String> {
             .map_err(|_| "Variavel de ambiente USERPROFILE nao encontrada.".to_string())?;
         let lnk_dir = PathBuf::from(&user_profile).join("Desktop");
         let lnk_path = lnk_dir.join("ZENTRA Control Center.lnk");
-        create_shortcut_in_dir(&exe, &lnk_path)
-            .map(|lp| lp.to_string_lossy().to_string())
+        create_shortcut_in_dir(&exe, &lnk_path).map(|lp| lp.to_string_lossy().to_string())
     }
 }
 
@@ -619,7 +678,9 @@ fn entry_size(path: &Path) -> (bool, u64) {
     let mut stack = vec![path.to_path_buf()];
     let mut visited = 0u32;
     while let Some(dir) = stack.pop() {
-        let Ok(entries) = fs::read_dir(&dir) else { continue };
+        let Ok(entries) = fs::read_dir(&dir) else {
+            continue;
+        };
         for entry in entries.flatten() {
             visited += 1;
             if visited > 4000 {
@@ -672,7 +733,10 @@ pub fn storage_info_at(root: &Path, general: &GeneralSettings) -> StorageInfo {
         ("missing".to_string(), "A pasta de dados ainda não foi criada. Ela será criada ao salvar uma configuração ou usar “Abrir pasta”.".to_string())
     } else {
         match probe_writable(root) {
-            Ok(_) => ("writable".to_string(), "Leitura e escrita confirmadas por teste real na pasta.".to_string()),
+            Ok(_) => (
+                "writable".to_string(),
+                "Leitura e escrita confirmadas por teste real na pasta.".to_string(),
+            ),
             Err(e) => ("readonly".to_string(), e),
         }
     };
@@ -704,7 +768,9 @@ pub fn storage_info_at(root: &Path, general: &GeneralSettings) -> StorageInfo {
         })
         .unwrap_or(0);
 
-    let log_file_bytes = fs::metadata(logs_dir(root).join("diagnostics.log")).map(|m| m.len()).unwrap_or(0);
+    let log_file_bytes = fs::metadata(logs_dir(root).join("diagnostics.log"))
+        .map(|m| m.len())
+        .unwrap_or(0);
 
     StorageInfo {
         root: root.display().to_string(),
@@ -736,12 +802,19 @@ pub fn open_folder_at(root: &Path, kind: &str) -> Result<String, String> {
     #[cfg(windows)]
     {
         let mut cmd = Command::new("explorer.exe");
-        cmd.arg(&target).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-        cmd.spawn().map_err(|e| format!("Falha ao abrir o Explorador de Arquivos: {e}"))?;
+        cmd.arg(&target)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        cmd.spawn()
+            .map_err(|e| format!("Falha ao abrir o Explorador de Arquivos: {e}"))?;
     }
     #[cfg(not(windows))]
     {
-        return Err("Abrir a pasta no Explorador de Arquivos está disponível apenas no Windows.".to_string());
+        return Err(
+            "Abrir a pasta no Explorador de Arquivos está disponível apenas no Windows."
+                .to_string(),
+        );
     }
     Ok(target.display().to_string())
 }
@@ -826,7 +899,10 @@ pub fn settings_load() -> SettingsBundle {
 }
 
 #[tauri::command]
-pub fn settings_save(general: GeneralSettings, appearance: AppearanceSettings) -> Result<SettingsBundle, String> {
+pub fn settings_save(
+    general: GeneralSettings,
+    appearance: AppearanceSettings,
+) -> Result<SettingsBundle, String> {
     save_bundle_at(&data_dir(), &general, &appearance)
 }
 
@@ -1010,7 +1086,8 @@ mod tests {
     #[cfg(windows)]
     fn create_desktop_shortcut_creates_lnk_in_temp_dir() {
         use std::fs;
-        let temp = std::env::temp_dir().join(format!("zentra-shortcut-test-{}", std::process::id()));
+        let temp =
+            std::env::temp_dir().join(format!("zentra-shortcut-test-{}", std::process::id()));
         let _ = fs::create_dir_all(&temp);
         let target = temp.join("zentra-control-center.exe");
         fs::write(&target, b"fake exe").unwrap();
@@ -1019,7 +1096,10 @@ mod tests {
         assert!(result.is_ok(), "deve criar o atalho: {:?}", result.err());
         let lp = result.unwrap();
         assert!(lp.is_file(), "o atalho deve ser um arquivo");
-        assert!(lp.metadata().unwrap().len() > 0, "o atalho nao deve estar vazio");
+        assert!(
+            lp.metadata().unwrap().len() > 0,
+            "o atalho nao deve estar vazio"
+        );
         let _ = fs::remove_dir_all(&temp);
     }
 }

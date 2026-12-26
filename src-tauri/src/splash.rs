@@ -9,8 +9,8 @@
 use crate::diagnostics::{self, LogEntry};
 use crate::onboarding;
 use crate::settings::{
-    self, data_dir, load_general_at, AppearanceSettings, GeneralSettings, APP_VERSION, TERMS_VERSION,
-    app_version_base,
+    self, app_version_base, data_dir, load_general_at, AppearanceSettings, GeneralSettings,
+    APP_VERSION, TERMS_VERSION,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -99,7 +99,8 @@ pub fn ensure_preview_fixture(kind: &str) -> PathBuf {
                     general.onboarding_completed = true;
                     general.terms_accepted_version = TERMS_VERSION.to_string();
                     general.last_seen_version = "1.9.0.0".to_string();
-                    let _ = settings::save_bundle_at(&dir, &general, &AppearanceSettings::default());
+                    let _ =
+                        settings::save_bundle_at(&dir, &general, &AppearanceSettings::default());
                 }
             }
             "migration" => {
@@ -107,11 +108,17 @@ pub fn ensure_preview_fixture(kind: &str) -> PathBuf {
                 let _ = fs::create_dir_all(legacy.join("data"));
                 let settings_path = legacy.join("settings.json");
                 if !settings_path.is_file() {
-                    let _ = fs::write(&settings_path, b"{\n  \"language\": \"pt-BR\",\n  \"preview\": true\n}\n");
+                    let _ = fs::write(
+                        &settings_path,
+                        b"{\n  \"language\": \"pt-BR\",\n  \"preview\": true\n}\n",
+                    );
                 }
                 let providers_path = legacy.join("data").join("providers.json");
                 if !providers_path.is_file() {
-                    let _ = fs::write(&providers_path, b"{\n  \"providers\": [],\n  \"preview\": true\n}\n");
+                    let _ = fs::write(
+                        &providers_path,
+                        b"{\n  \"providers\": [],\n  \"preview\": true\n}\n",
+                    );
                 }
             }
             _ => {}
@@ -254,11 +261,23 @@ fn sanitize(text: &str, root: &Path, legacy_dir: &Path) -> String {
     out
 }
 
-fn log_step(root: &Path, legacy_dir: &Path, kind: &str, step: &str, status: &str, detail: &str, duration_ms: u64) {
+fn log_step(
+    root: &Path,
+    legacy_dir: &Path,
+    kind: &str,
+    step: &str,
+    status: &str,
+    detail: &str,
+    duration_ms: u64,
+) {
     diagnostics::record_entry(
         root,
         LogEntry {
-            level: if status == "ok" { "info".to_string() } else { "error".to_string() },
+            level: if status == "ok" {
+                "info".to_string()
+            } else {
+                "error".to_string()
+            },
             component: "splash".to_string(),
             category: "startup".to_string(),
             operation: format!("{kind}/{step}"),
@@ -356,9 +375,15 @@ fn step_new_prepare_environment(root: &Path) -> Result<String, String> {
     if settings_path.is_file() {
         return Ok("Pasta de dados verificada; settings.json existente preservado.".to_string());
     }
-    settings::save_bundle_at(root, &GeneralSettings::default(), &AppearanceSettings::default())
-        .map_err(|e| format!("Não foi possível criar os arquivos padrão: {e}"))?;
-    let settings_size = fs::metadata(&settings_path).map(|meta| meta.len()).unwrap_or(0);
+    settings::save_bundle_at(
+        root,
+        &GeneralSettings::default(),
+        &AppearanceSettings::default(),
+    )
+    .map_err(|e| format!("Não foi possível criar os arquivos padrão: {e}"))?;
+    let settings_size = fs::metadata(&settings_path)
+        .map(|meta| meta.len())
+        .unwrap_or(0);
     let appearance_size = fs::metadata(settings::appearance_file(root))
         .map(|meta| meta.len())
         .unwrap_or(0);
@@ -468,9 +493,9 @@ fn step_load_interface(
 #[cfg(windows)]
 fn ui_assets_check(app: &tauri::AppHandle) -> Result<String, String> {
     let resolver = app.asset_resolver();
-    let index = resolver
-        .get("index.html".to_string())
-        .ok_or_else(|| "index.html não encontrado nos recursos embutidos da interface.".to_string())?;
+    let index = resolver.get("index.html".to_string()).ok_or_else(|| {
+        "index.html não encontrado nos recursos embutidos da interface.".to_string()
+    })?;
     let html = String::from_utf8_lossy(&index.bytes).to_string();
     let mut checked = 0usize;
     for marker in ["src=\"", "href=\""] {
@@ -511,7 +536,11 @@ fn step_check_previous_version(root: &Path) -> Result<String, String> {
     let previous = general.last_seen_version.trim();
     Ok(format!(
         "settings.json lido; versão anterior registrada: {} (schema {}).",
-        if previous.is_empty() { "desconhecida" } else { previous },
+        if previous.is_empty() {
+            "desconhecida"
+        } else {
+            previous
+        },
         general.schema_version
     ))
 }
@@ -590,7 +619,10 @@ fn step_verify_previous_install(legacy_dir: &Path) -> Result<String, String> {
     if found.is_empty() {
         return Err("Nenhum dado da versão anterior foi encontrado para validar.".to_string());
     }
-    Ok(format!("Instalação anterior validada: {}.", found.join(", ")))
+    Ok(format!(
+        "Instalação anterior validada: {}.",
+        found.join(", ")
+    ))
 }
 
 fn step_migration_prepare_components(root: &Path) -> Result<String, String> {
@@ -600,8 +632,12 @@ fn step_migration_prepare_components(root: &Path) -> Result<String, String> {
         .map_err(|e| format!("A pasta de dados não permite escrita: {e}"))?;
     let mut created = Vec::new();
     if !settings::settings_file(root).is_file() {
-        settings::save_bundle_at(root, &GeneralSettings::default(), &AppearanceSettings::default())
-            .map_err(|e| format!("Não foi possível criar os arquivos padrão do 2.0: {e}"))?;
+        settings::save_bundle_at(
+            root,
+            &GeneralSettings::default(),
+            &AppearanceSettings::default(),
+        )
+        .map_err(|e| format!("Não foi possível criar os arquivos padrão do 2.0: {e}"))?;
         created.push("settings.json");
         created.push("appearance.json");
     } else if !settings::appearance_file(root).is_file() {
@@ -650,8 +686,8 @@ fn verify_migration_backup(backup_dir: &Path) -> Result<MigrationBackupManifest,
     let manifest_path = backup_dir.join("manifest.json");
     let raw = fs::read_to_string(&manifest_path)
         .map_err(|e| format!("Manifesto do backup ausente ou ilegível: {e}"))?;
-    let manifest: MigrationBackupManifest = serde_json::from_str(&raw)
-        .map_err(|e| format!("Manifesto do backup inválido: {e}"))?;
+    let manifest: MigrationBackupManifest =
+        serde_json::from_str(&raw).map_err(|e| format!("Manifesto do backup inválido: {e}"))?;
     if manifest.files.is_empty() {
         return Err("Manifesto do backup não lista arquivos.".to_string());
     }
@@ -664,8 +700,12 @@ fn verify_migration_backup(backup_dir: &Path) -> Result<MigrationBackupManifest,
             return Err("Nome de arquivo inválido no manifesto do backup.".to_string());
         }
         let path = backup_dir.join(&entry.name);
-        let data = fs::read(&path)
-            .map_err(|e| format!("Arquivo do backup ausente ou ilegível ({}): {e}", entry.name))?;
+        let data = fs::read(&path).map_err(|e| {
+            format!(
+                "Arquivo do backup ausente ou ilegível ({}): {e}",
+                entry.name
+            )
+        })?;
         if data.len() as u64 != entry.bytes {
             return Err(format!(
                 "Tamanho do arquivo do backup não confere ({}).",
@@ -781,8 +821,8 @@ fn step_prepare_migration(root: &Path, legacy_dir: &Path) -> Result<String, Stri
         if !source.is_file() {
             continue;
         }
-        let data = fs::read(&source)
-            .map_err(|e| format!("Falha ao ler {label} para o backup: {e}"))?;
+        let data =
+            fs::read(&source).map_err(|e| format!("Falha ao ler {label} para o backup: {e}"))?;
         // Se o providers.json legado tiver credencial, a copia e protegida por DPAPI.
         let mut stored_data = data.clone();
         let mut manifest_name = manifest_name.to_string();
@@ -796,8 +836,8 @@ fn step_prepare_migration(root: &Path, legacy_dir: &Path) -> Result<String, Stri
         let target = backup_root.join(&manifest_name);
         fs::write(&target, &stored_data)
             .map_err(|e| format!("Falha ao copiar {label} para o backup: {e}"))?;
-        let copied_back = fs::read(&target)
-            .map_err(|e| format!("Falha ao conferir {label} no backup: {e}"))?;
+        let copied_back =
+            fs::read(&target).map_err(|e| format!("Falha ao conferir {label} no backup: {e}"))?;
         if copied_back != stored_data {
             return Err(format!("Cópia de backup incompleta para {label}."));
         }
@@ -913,13 +953,25 @@ mod tests {
             "migration".to_string(),
         ];
         assert_eq!(preview_kind_from(&args, None).as_deref(), Some("migration"));
-        let args = vec!["zentra.exe".to_string(), "--preview-splash=update".to_string()];
-        assert_eq!(preview_kind_from(&args, Some("new")).as_deref(), Some("update"));
+        let args = vec![
+            "zentra.exe".to_string(),
+            "--preview-splash=update".to_string(),
+        ];
+        assert_eq!(
+            preview_kind_from(&args, Some("new")).as_deref(),
+            Some("update")
+        );
         let none: Vec<String> = vec!["zentra.exe".to_string()];
         assert_eq!(preview_kind_from(&none, None), None);
         assert_eq!(preview_kind_from(&none, Some("invalido")), None);
-        assert_eq!(preview_kind_from(&none, Some("update")).as_deref(), Some("update"));
-        assert!(skip_splash_from(&vec!["z".into(), "--skip-splash".into()], None));
+        assert_eq!(
+            preview_kind_from(&none, Some("update")).as_deref(),
+            Some("update")
+        );
+        assert!(skip_splash_from(
+            &vec!["z".into(), "--skip-splash".into()],
+            None
+        ));
         assert!(skip_splash_from(&none, Some("1")));
         assert!(!skip_splash_from(&none, Some("0")));
         assert!(!skip_splash_from(&none, None));
@@ -942,7 +994,10 @@ mod tests {
 
         let ctx = detect_startup_context_at(&root_new, &legacy, None, false);
         assert_eq!(ctx.kind, "migration");
-        assert_eq!(ctx.migration_path.as_deref(), Some(legacy.display().to_string().as_str()));
+        assert_eq!(
+            ctx.migration_path.as_deref(),
+            Some(legacy.display().to_string().as_str())
+        );
 
         let root_update = base.join("update");
         fs::create_dir_all(&root_update).unwrap();
@@ -1097,7 +1152,8 @@ mod tests {
         let legacy = base.join("legacy");
         fs::create_dir_all(&root).unwrap();
         fs::create_dir_all(legacy.join("data")).unwrap();
-        let legacy_settings = b"{\n  \"language\": \"pt-BR\",\n  \"lastVersion\": \"1.0.1.10\"\n}\n";
+        let legacy_settings =
+            b"{\n  \"language\": \"pt-BR\",\n  \"lastVersion\": \"1.0.1.10\"\n}\n";
         let legacy_providers = b"{\n  \"providers\": [{\"name\": \"exemplo\"}]\n}\n";
         fs::write(legacy.join("settings.json"), legacy_settings).unwrap();
         fs::write(legacy.join("data").join("providers.json"), legacy_providers).unwrap();
@@ -1106,7 +1162,13 @@ mod tests {
         general.diagnostics_enabled = true;
         settings::save_bundle_at(&root, &general, &AppearanceSettings::default()).unwrap();
 
-        let r1 = run_splash_step_at(&root, &legacy, "migration", "verify_previous_install", &fake_ui);
+        let r1 = run_splash_step_at(
+            &root,
+            &legacy,
+            "migration",
+            "verify_previous_install",
+            &fake_ui,
+        );
         assert_eq!(r1.status, "ok", "{}", r1.message);
         assert!(r1.detail.contains("settings.json"));
         assert!(r1.detail.contains("providers.json"));
@@ -1119,8 +1181,14 @@ mod tests {
         assert_eq!(r3.status, "ok", "{}", r3.message);
 
         // Legado intacto.
-        assert_eq!(fs::read(legacy.join("settings.json")).unwrap(), legacy_settings);
-        assert_eq!(fs::read(legacy.join("data").join("providers.json")).unwrap(), legacy_providers);
+        assert_eq!(
+            fs::read(legacy.join("settings.json")).unwrap(),
+            legacy_settings
+        );
+        assert_eq!(
+            fs::read(legacy.join("data").join("providers.json")).unwrap(),
+            legacy_providers
+        );
 
         // Backup criado com os dois arquivos e manifesto.
         let backups = settings::backups_dir(&root);
@@ -1128,10 +1196,22 @@ mod tests {
             .unwrap()
             .filter_map(|entry| entry.ok())
             .map(|entry| entry.path())
-            .find(|path| path.is_dir() && path.file_name().map(|n| n.to_string_lossy().starts_with("migration-")).unwrap_or(false))
+            .find(|path| {
+                path.is_dir()
+                    && path
+                        .file_name()
+                        .map(|n| n.to_string_lossy().starts_with("migration-"))
+                        .unwrap_or(false)
+            })
             .expect("pasta de backup da migracao");
-        assert_eq!(fs::read(backup_dir.join("legacy-settings.json")).unwrap(), legacy_settings);
-        assert_eq!(fs::read(backup_dir.join("legacy-data-providers.json")).unwrap(), legacy_providers);
+        assert_eq!(
+            fs::read(backup_dir.join("legacy-settings.json")).unwrap(),
+            legacy_settings
+        );
+        assert_eq!(
+            fs::read(backup_dir.join("legacy-data-providers.json")).unwrap(),
+            legacy_providers
+        );
         assert!(backup_dir.join("manifest.json").is_file());
 
         let log = fs::read_to_string(settings::logs_dir(&root).join("diagnostics.log")).unwrap();
@@ -1150,11 +1230,23 @@ mod tests {
         fs::create_dir_all(&root).unwrap();
         fs::create_dir_all(legacy.join("data")).unwrap();
         fs::write(legacy.join("settings.json"), b"{\"language\":\"pt-BR\"}").unwrap();
-        let providers = b"{\"providers\":[{\"name\":\"exemplo\",\"apiKey\":\"valor-ficticio-nao-real\"}]}";
+        let providers =
+            b"{\"providers\":[{\"name\":\"exemplo\",\"apiKey\":\"valor-ficticio-nao-real\"}]}";
         fs::write(legacy.join("data").join("providers.json"), providers).unwrap();
-        settings::save_bundle_at(&root, &GeneralSettings::default(), &AppearanceSettings::default()).unwrap();
+        settings::save_bundle_at(
+            &root,
+            &GeneralSettings::default(),
+            &AppearanceSettings::default(),
+        )
+        .unwrap();
 
-        let _ = run_splash_step_at(&root, &legacy, "migration", "verify_previous_install", &fake_ui);
+        let _ = run_splash_step_at(
+            &root,
+            &legacy,
+            "migration",
+            "verify_previous_install",
+            &fake_ui,
+        );
         let _ = run_splash_step_at(&root, &legacy, "migration", "prepare_components", &fake_ui);
         let r = run_splash_step_at(&root, &legacy, "migration", "prepare_migration", &fake_ui);
         assert_eq!(r.status, "ok", "{}", r.message);
@@ -1164,7 +1256,13 @@ mod tests {
             .unwrap()
             .filter_map(|entry| entry.ok())
             .map(|entry| entry.path())
-            .find(|path| path.is_dir() && path.file_name().map(|n| n.to_string_lossy().starts_with("migration-")).unwrap_or(false))
+            .find(|path| {
+                path.is_dir()
+                    && path
+                        .file_name()
+                        .map(|n| n.to_string_lossy().starts_with("migration-"))
+                        .unwrap_or(false)
+            })
             .expect("pasta de backup da migracao");
         let protected_path = backup_dir.join("legacy-data-providers.dpapi");
         assert!(protected_path.is_file());
@@ -1175,7 +1273,10 @@ mod tests {
         assert_eq!(plain, providers);
         assert!(verify_migration_backup(&backup_dir).is_ok());
         // Legado original permanece intacto.
-        assert_eq!(fs::read(legacy.join("data").join("providers.json")).unwrap(), providers);
+        assert_eq!(
+            fs::read(legacy.join("data").join("providers.json")).unwrap(),
+            providers
+        );
         let _ = fs::remove_dir_all(&base);
     }
 
@@ -1250,7 +1351,13 @@ mod tests {
         )
         .unwrap();
 
-        let r = run_splash_step_at(&root, &legacy, "migration", "verify_previous_install", &fake_ui);
+        let r = run_splash_step_at(
+            &root,
+            &legacy,
+            "migration",
+            "verify_previous_install",
+            &fake_ui,
+        );
         assert_eq!(r.status, "ok", "{}", r.message);
         let r = run_splash_step_at(&root, &legacy, "migration", "prepare_components", &fake_ui);
         assert_eq!(r.status, "ok", "{}", r.message);
@@ -1355,7 +1462,11 @@ mod tests {
         assert_eq!(saved.last_seen_version, "1.9.0.0");
 
         settings::save_appearance_at(&root, &AppearanceSettings::default()).unwrap();
-        for step in ["check_previous_version", "prepare_components", "apply_updates"] {
+        for step in [
+            "check_previous_version",
+            "prepare_components",
+            "apply_updates",
+        ] {
             let r = run_splash_step_at(&root, &legacy, "update", step, &fake_ui);
             assert_eq!(r.status, "ok", "{}", r.message);
         }

@@ -128,7 +128,10 @@ fn unique_provider_id(base: &str, store: &zcore::providers::ProviderStore) -> St
     base.to_string()
 }
 
-fn find_provider_view(store: &zcore::providers::ProviderStore, id: &str) -> Result<ProviderView, String> {
+fn find_provider_view(
+    store: &zcore::providers::ProviderStore,
+    id: &str,
+) -> Result<ProviderView, String> {
     store
         .providers
         .iter()
@@ -205,7 +208,10 @@ fn providers_reorder(id: String, new_order: i64) -> Result<Vec<ProviderView>, St
 fn providers_set_credential(id: String, plaintext: String) -> Result<(), String> {
     let trimmed = plaintext.trim();
     if trimmed.is_empty() {
-        return Err("Credencial vazia: informe um valor ou deixe em branco para manter a atual.".to_string());
+        return Err(
+            "Credencial vazia: informe um valor ou deixe em branco para manter a atual."
+                .to_string(),
+        );
     }
     let root = settings::data_dir();
     zcore::providers::set_credential(&root, &id, trimmed)?;
@@ -292,7 +298,8 @@ async fn core_start() -> Result<CoreStatusView, String> {
     let (root, config) = load_core_context()?;
     let store = zcore::providers::load_or_create(&root)?;
     let token_state = zcore::auth::load_or_create_token(&root)?;
-    let status = zcore::runtime::start(core_runtime(), &root, &config, &store, &token_state).await?;
+    let status =
+        zcore::runtime::start(core_runtime(), &root, &config, &store, &token_state).await?;
     Ok(core_status_view(status, &config))
 }
 
@@ -310,7 +317,9 @@ async fn core_stop() -> Result<CoreStatusView, String> {
 fn core_token_masked() -> Result<CoreTokenView, String> {
     let root = settings::data_dir();
     let state = zcore::auth::load_or_create_token(&root)?;
-    Ok(CoreTokenView { masked: mask_token(&state.token) })
+    Ok(CoreTokenView {
+        masked: mask_token(&state.token),
+    })
 }
 
 /// Copia o token para a area de transferencia do Windows pelo backend.
@@ -340,7 +349,9 @@ fn copy_token_to_clipboard(text: &str) -> Result<(), String> {
         }
         let mut child = cmd.spawn().map_err(|_| FAIL.to_string())?;
         if let Some(mut stdin) = child.stdin.take() {
-            stdin.write_all(text.as_bytes()).map_err(|_| FAIL.to_string())?;
+            stdin
+                .write_all(text.as_bytes())
+                .map_err(|_| FAIL.to_string())?;
         }
         let status = child.wait().map_err(|_| FAIL.to_string())?;
         if status.success() {
@@ -369,7 +380,9 @@ fn core_token_copy() -> Result<(), String> {
 fn core_token_rotate() -> Result<CoreTokenView, String> {
     let root = settings::data_dir();
     let state = zcore::auth::rotate_token(&root)?;
-    Ok(CoreTokenView { masked: mask_token(&state.token) })
+    Ok(CoreTokenView {
+        masked: mask_token(&state.token),
+    })
 }
 
 /// Cadeia ordenada: apenas provedores habilitados, por `order` (empate por `id`).
@@ -417,15 +430,16 @@ fn parse_models_sample(body: &str, limit: usize) -> (usize, Vec<String>) {
     let Ok(value) = serde_json::from_str::<serde_json::Value>(body) else {
         return (0, Vec::new());
     };
-    let items: Vec<&serde_json::Value> = if let Some(arr) = value.get("data").and_then(|v| v.as_array()) {
-        arr.iter().collect()
-    } else if let Some(arr) = value.get("models").and_then(|v| v.as_array()) {
-        arr.iter().collect()
-    } else if let Some(arr) = value.as_array() {
-        arr.iter().collect()
-    } else {
-        Vec::new()
-    };
+    let items: Vec<&serde_json::Value> =
+        if let Some(arr) = value.get("data").and_then(|v| v.as_array()) {
+            arr.iter().collect()
+        } else if let Some(arr) = value.get("models").and_then(|v| v.as_array()) {
+            arr.iter().collect()
+        } else if let Some(arr) = value.as_array() {
+            arr.iter().collect()
+        } else {
+            Vec::new()
+        };
     let mut names: Vec<String> = Vec::new();
     for item in &items {
         let raw = item
@@ -465,7 +479,9 @@ fn record_provider_test(
         if ok { "success" } else { "failure" },
         &format!(
             "Teste de conexão do provedor {id}: ok={ok} status={} resultado={kind}.",
-            status.map(|s| s.to_string()).unwrap_or_else(|| "-".to_string())
+            status
+                .map(|s| s.to_string())
+                .unwrap_or_else(|| "-".to_string())
         ),
     );
 }
@@ -546,7 +562,10 @@ fn core_set_enabled(enabled: bool) -> Result<CoreStatusView, String> {
     let root = settings::data_dir();
     zcore::config::save_enabled(&root, enabled)?;
     let (config, _warnings) = zcore::config::load_core_config(&root);
-    Ok(core_status_view(zcore::runtime::status(core_runtime()), &config))
+    Ok(core_status_view(
+        zcore::runtime::status(core_runtime()),
+        &config,
+    ))
 }
 
 fn record_auto_start(root: &std::path::Path, ok: bool, detail: &str) {
@@ -555,7 +574,11 @@ fn record_auto_start(root: &std::path::Path, ok: bool, detail: &str) {
         if ok { "info" } else { "error" },
         "core",
         "runtime",
-        if ok { "core-auto-start-ok" } else { "core-auto-start-failed" },
+        if ok {
+            "core-auto-start-ok"
+        } else {
+            "core-auto-start-failed"
+        },
         if ok { "success" } else { "failure" },
         &if ok {
             format!("Core iniciado automaticamente ao abrir o aplicativo em {detail}.")
@@ -697,8 +720,14 @@ mod tests {
     #[test]
     fn provider_slug_is_lowercase_slug_and_rejects_empty() {
         assert_eq!(provider_slug("Minha API 2").as_deref(), Some("minha-api-2"));
-        assert_eq!(provider_slug("  OpenAI_Pro -- v1 ").as_deref(), Some("openai-pro-v1"));
-        assert_eq!(provider_slug("Provedor.Rapido").as_deref(), Some("provedor-rapido"));
+        assert_eq!(
+            provider_slug("  OpenAI_Pro -- v1 ").as_deref(),
+            Some("openai-pro-v1")
+        );
+        assert_eq!(
+            provider_slug("Provedor.Rapido").as_deref(),
+            Some("provedor-rapido")
+        );
         assert_eq!(provider_slug("!!!"), None);
         assert_eq!(provider_slug("    "), None);
         let long = provider_slug(&"A".repeat(80)).expect("slug longo");
@@ -755,7 +784,9 @@ mod tests {
         assert!(json.contains("\"port\":8765"));
         assert!(json.contains("\"enabled\":false"));
         assert!(!json.contains("token"));
-        let token_view = CoreTokenView { masked: mask_token("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") };
+        let token_view = CoreTokenView {
+            masked: mask_token("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
+        };
         let token_json = serde_json::to_string(&token_view).expect("serializa token view");
         assert!(token_json.contains("\"masked\":\"aaaa…aaaa\""));
         assert!(!token_json.contains("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
@@ -832,7 +863,11 @@ mod tests {
                     if let Some(pos) = text.find("\r\n\r\n") {
                         sink.lock().unwrap().push(text[pos + 4..].to_string());
                     }
-                    let reason = if (200..300).contains(&status) { "OK" } else { "ERR" };
+                    let reason = if (200..300).contains(&status) {
+                        "OK"
+                    } else {
+                        "ERR"
+                    };
                     let response = format!(
                         "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
                         body.len()
@@ -953,7 +988,10 @@ mod tests {
         let body_b: serde_json::Value =
             serde_json::from_str(&captured_b.lock().unwrap()[0]).expect("json B");
         assert_eq!(body_a["model"], "modelA", "provider A recebe o alias dele");
-        assert_eq!(body_b["model"], "modelB", "provider B recebe o alias dele, nao o de A");
+        assert_eq!(
+            body_b["model"], "modelB",
+            "provider B recebe o alias dele, nao o de A"
+        );
         zcore::server::stop_server(handle).await.expect("stop");
         let _ = std::fs::remove_dir_all(&root);
     }

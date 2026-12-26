@@ -131,8 +131,14 @@ fn no_legacy() -> LegacyInfo {
 fn synthetic_migration_info(preview_root: &Path) -> LegacyInfo {
     LegacyInfo {
         detected: true,
-        path: preview_root.join("ZENTRA Manager API").display().to_string(),
-        items: vec!["settings.json".to_string(), "data\\providers.json".to_string()],
+        path: preview_root
+            .join("ZENTRA Manager API")
+            .display()
+            .to_string(),
+        items: vec![
+            "settings.json".to_string(),
+            "data\\providers.json".to_string(),
+        ],
     }
 }
 
@@ -467,11 +473,17 @@ mod tests {
         let args = vec!["zentra.exe".to_string(), "--preview-migration".to_string()];
         assert_eq!(preview_mode_from(&args, None).as_deref(), Some("migration"));
         let args = vec!["zentra.exe".to_string(), "--preview-whatsnew".to_string()];
-        assert_eq!(preview_mode_from(&args, Some("onboarding")).as_deref(), Some("whatsnew"));
+        assert_eq!(
+            preview_mode_from(&args, Some("onboarding")).as_deref(),
+            Some("whatsnew")
+        );
         let none: Vec<String> = vec!["zentra.exe".to_string()];
         assert_eq!(preview_mode_from(&none, None), None);
         assert_eq!(preview_mode_from(&none, Some("0")), None);
-        assert_eq!(preview_mode_from(&none, Some("1")).as_deref(), Some("onboarding"));
+        assert_eq!(
+            preview_mode_from(&none, Some("1")).as_deref(),
+            Some("onboarding")
+        );
     }
 
     #[test]
@@ -530,7 +542,8 @@ mod tests {
             data_dir: None,
             startup_with_windows: false,
         };
-        let (bundle, target) = apply_onboarding_at(&request, &config, &current, false).expect("apply");
+        let (bundle, target) =
+            apply_onboarding_at(&request, &config, &current, false).expect("apply");
         assert_eq!(target, current);
         assert_eq!(bundle.general.language, "en");
         let (reloaded, warnings) = load_general_at(&current);
@@ -557,7 +570,8 @@ mod tests {
             data_dir: Some(custom.display().to_string()),
             startup_with_windows: false,
         };
-        let (bundle, target) = apply_onboarding_at(&request, &config, &current, false).expect("apply");
+        let (bundle, target) =
+            apply_onboarding_at(&request, &config, &current, false).expect("apply");
         assert_eq!(target, custom);
         assert_eq!(bundle.general.language, "en");
         assert_eq!(resolve_data_dir_at(&config), custom);
@@ -670,7 +684,9 @@ mod tests {
         assert!(!settings::data_location_file(&config).exists());
 
         // Preview nunca altera pasta nem ponteiro.
-        assert!(change_data_folder_at(&target.display().to_string(), &config, &config, true).is_err());
+        assert!(
+            change_data_folder_at(&target.display().to_string(), &config, &config, true).is_err()
+        );
         let _ = fs::remove_dir_all(&base);
     }
 

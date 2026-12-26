@@ -42,10 +42,13 @@ jobs:
           components: clippy, rustfmt
 
       - name: Verificar formatação (cargo fmt --check)
+        working-directory: src-tauri
         run: cargo fmt --check
 
       - name: Rodar testes (cargo test --locked)
+        working-directory: src-tauri
         run: cargo test --locked
 
       - name: Lint (cargo clippy)
+        working-directory: src-tauri
         run: cargo clippy -- -D warnings

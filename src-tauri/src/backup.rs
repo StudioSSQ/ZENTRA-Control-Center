@@ -160,7 +160,10 @@ struct EncryptedPayload {
 
 enum LoadedPackage {
     V1(BackupPackage),
-    V2 { pkg: BackupPackageV2, inner: EncryptedPayload },
+    V2 {
+        pkg: BackupPackageV2,
+        inner: EncryptedPayload,
+    },
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -244,12 +247,24 @@ const B64_TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvw
 fn b64_encode(input: &[u8]) -> String {
     let mut out = String::new();
     for chunk in input.chunks(3) {
-        let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
+        let b = [
+            chunk[0],
+            *chunk.get(1).unwrap_or(&0),
+            *chunk.get(2).unwrap_or(&0),
+        ];
         let n = ((b[0] as u32) << 16) | ((b[1] as u32) << 8) | b[2] as u32;
         out.push(B64_TABLE[((n >> 18) & 63) as usize] as char);
         out.push(B64_TABLE[((n >> 12) & 63) as usize] as char);
-        out.push(if chunk.len() > 1 { B64_TABLE[((n >> 6) & 63) as usize] as char } else { '=' });
-        out.push(if chunk.len() > 2 { B64_TABLE[(n & 63) as usize] as char } else { '=' });
+        out.push(if chunk.len() > 1 {
+            B64_TABLE[((n >> 6) & 63) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            B64_TABLE[(n & 63) as usize] as char
+        } else {
+            '='
+        });
     }
     out
 }
@@ -327,7 +342,11 @@ fn compute_digest(pkg: &BackupPackage) -> String {
 /// Hash canonico dos metadados da v1: cobre encrypted, containsCredentials,
 /// createdAtMs e o SHA-256 do payload Base64.
 fn header_hash_v1(pkg: &BackupPackage) -> String {
-    let payload_sha = sha256_hex(serde_json::to_string(&pkg.payload).unwrap_or_default().as_bytes());
+    let payload_sha = sha256_hex(
+        serde_json::to_string(&pkg.payload)
+            .unwrap_or_default()
+            .as_bytes(),
+    );
     let material = serde_json::json!({
         "version": pkg.format_version,
         "encrypted": pkg.encrypted,
@@ -366,7 +385,10 @@ pub(crate) fn dpapi_protect_bytes(data: &[u8]) -> Result<Vec<u8>, String> {
     if data.len() > u32::MAX as usize {
         return Err("Dados grandes demais para DPAPI.".to_string());
     }
-    let input = CRYPT_INTEGER_BLOB { cbData: data.len() as u32, pbData: data.as_ptr() as *mut u8 };
+    let input = CRYPT_INTEGER_BLOB {
+        cbData: data.len() as u32,
+        pbData: data.as_ptr() as *mut u8,
+    };
     let mut output = CRYPT_INTEGER_BLOB::default();
     unsafe {
         CryptProtectData(
@@ -400,7 +422,10 @@ pub(crate) fn dpapi_unprotect_bytes(data: &[u8]) -> Result<Vec<u8>, String> {
     if data.len() > u32::MAX as usize {
         return Err("Dados grandes demais para DPAPI.".to_string());
     }
-    let input = CRYPT_INTEGER_BLOB { cbData: data.len() as u32, pbData: data.as_ptr() as *mut u8 };
+    let input = CRYPT_INTEGER_BLOB {
+        cbData: data.len() as u32,
+        pbData: data.as_ptr() as *mut u8,
+    };
     let mut output = CRYPT_INTEGER_BLOB::default();
     unsafe {
         CryptUnprotectData(
@@ -519,7 +544,12 @@ fn is_plain_file_name(name: &str) -> bool {
 }
 
 fn is_safe_relative(path: &str) -> bool {
-    if path.is_empty() || path.len() > 260 || path.starts_with('/') || path.contains('\\') || path.contains(':') {
+    if path.is_empty()
+        || path.len() > 260
+        || path.starts_with('/')
+        || path.contains('\\')
+        || path.contains(':')
+    {
         return false;
     }
     path.split('/').all(|part| {
@@ -528,14 +558,17 @@ fn is_safe_relative(path: &str) -> bool {
             && part != ".."
             && !part.starts_with('.')
             && part.chars().all(|c| {
-                c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | ' ' | '@' | '+' | '(' | ')')
+                c.is_ascii_alphanumeric()
+                    || matches!(c, '-' | '_' | '.' | ' ' | '@' | '+' | '(' | ')')
             })
     })
 }
 
 fn backup_path(root: &Path, file_name: &str) -> Result<PathBuf, String> {
     if !is_plain_file_name(file_name) || !file_name.to_lowercase().ends_with(".zentra-backup") {
-        return Err("Nome de backup inválido. Use apenas o nome do arquivo gerado pelo ZENTRA.".to_string());
+        return Err(
+            "Nome de backup inválido. Use apenas o nome do arquivo gerado pelo ZENTRA.".to_string(),
+        );
     }
     let path = settings::backups_dir(root).join(file_name);
     if !path.is_file() {
@@ -577,7 +610,9 @@ fn backup_pool(file_name: &str) -> Option<&'static str> {
 /// hora tem sempre 6 digitos; o sufixo tem ate 4.
 fn name_collision_suffix(file_name: &str) -> u64 {
     let stem = file_name.strip_suffix(BACKUP_EXT).unwrap_or(file_name);
-    let Some(last) = stem.rsplit('-').next() else { return 0 };
+    let Some(last) = stem.rsplit('-').next() else {
+        return 0;
+    };
     if last.len() <= 4 && last.chars().all(|c| c.is_ascii_digit()) {
         last.parse::<u64>().unwrap_or(0)
     } else {
@@ -590,10 +625,14 @@ fn name_collision_suffix(file_name: &str) -> u64 {
 /// sufixo de colisao e pelo nome (mais recente primeiro).
 fn prune_old_backups(root: &Path, protected_names: &[&str]) -> Vec<String> {
     let dir = settings::backups_dir(root);
-    let Ok(entries) = fs::read_dir(&dir) else { return Vec::new() };
+    let Ok(entries) = fs::read_dir(&dir) else {
+        return Vec::new();
+    };
     let protected: Vec<String> = protected_names.iter().map(|n| n.to_lowercase()).collect();
-    let mut pools: BTreeMap<&'static str, Vec<(std::time::SystemTime, u64, String, PathBuf, bool)>> =
-        BTreeMap::new();
+    let mut pools: BTreeMap<
+        &'static str,
+        Vec<(std::time::SystemTime, u64, String, PathBuf, bool)>,
+    > = BTreeMap::new();
     for entry in entries.flatten() {
         let path = entry.path();
         let Ok(meta) = entry.metadata() else { continue };
@@ -601,7 +640,9 @@ fn prune_old_backups(root: &Path, protected_names: &[&str]) -> Vec<String> {
             continue;
         }
         let file_name = entry.file_name().to_string_lossy().to_string();
-        let Some(pool) = backup_pool(&file_name) else { continue };
+        let Some(pool) = backup_pool(&file_name) else {
+            continue;
+        };
         let is_protected = protected.iter().any(|p| *p == file_name.to_lowercase());
         let modified = meta.modified().unwrap_or(std::time::UNIX_EPOCH);
         pools.entry(pool).or_default().push((
@@ -648,12 +689,16 @@ fn display_errors_for(id: &str) -> &'static str {
 // ---------------------------------------------------------------------------
 
 fn walk_dir(base: &Path, current: &Path, out: &mut Vec<(String, PathBuf)>) {
-    let Ok(entries) = fs::read_dir(current) else { return };
+    let Ok(entries) = fs::read_dir(current) else {
+        return;
+    };
     for entry in entries.flatten() {
         if out.len() >= MAX_CATEGORY_FILES {
             return;
         }
-        let Ok(kind) = entry.file_type() else { continue };
+        let Ok(kind) = entry.file_type() else {
+            continue;
+        };
         let path = entry.path();
         if kind.is_dir() {
             walk_dir(base, &path, out);
@@ -662,7 +707,11 @@ fn walk_dir(base: &Path, current: &Path, out: &mut Vec<(String, PathBuf)>) {
                 continue;
             }
             if let Ok(rel) = path.strip_prefix(base) {
-                let rel_str = rel.components().map(|c| c.as_os_str().to_string_lossy().to_string()).collect::<Vec<_>>().join("/");
+                let rel_str = rel
+                    .components()
+                    .map(|c| c.as_os_str().to_string_lossy().to_string())
+                    .collect::<Vec<_>>()
+                    .join("/");
                 if is_safe_relative(&rel_str) {
                     out.push((rel_str, path));
                 }
@@ -726,7 +775,10 @@ fn merge_providers_preserving_current_credential(incoming_raw: &[u8], target: &P
     {
         for provider in list {
             if let Some(id) = provider.get("id").and_then(|value| value.as_str()) {
-                if let Some(cred) = provider.get("credential_dpapi").and_then(|value| value.as_str()) {
+                if let Some(cred) = provider
+                    .get("credential_dpapi")
+                    .and_then(|value| value.as_str())
+                {
                     if !cred.is_empty() {
                         current_creds.insert(id.to_string(), Value::String(cred.to_string()));
                     }
@@ -738,7 +790,10 @@ fn merge_providers_preserving_current_credential(incoming_raw: &[u8], target: &P
         return incoming_raw.to_vec();
     };
     obj.remove("credential_included");
-    if let Some(list) = obj.get_mut("providers").and_then(|value| value.as_array_mut()) {
+    if let Some(list) = obj
+        .get_mut("providers")
+        .and_then(|value| value.as_array_mut())
+    {
         for provider in list {
             if let Some(provider) = provider.as_object_mut() {
                 let id = provider
@@ -760,13 +815,17 @@ fn merge_providers_preserving_current_credential(incoming_raw: &[u8], target: &P
     serde_json::to_vec(&incoming).unwrap_or_else(|_| incoming_raw.to_vec())
 }
 
-fn collect_category(root: &Path, def: &CategoryDef) -> Result<(BTreeMap<String, String>, u64), String> {
+fn collect_category(
+    root: &Path,
+    def: &CategoryDef,
+) -> Result<(BTreeMap<String, String>, u64), String> {
     let mut map = BTreeMap::new();
     let mut bytes = 0u64;
     let target = root.join(def.path);
     if !def.is_dir {
         if target.is_file() && !is_forbidden_backup_file(def.path) {
-            let raw = fs::read(&target).map_err(|e| format!("Falha ao ler {}: {e}", target.display()))?;
+            let raw =
+                fs::read(&target).map_err(|e| format!("Falha ao ler {}: {e}", target.display()))?;
             let data = if def.id == "providers" {
                 match strip_providers_credentials(&raw) {
                     Some(stripped) => stripped,
@@ -776,7 +835,10 @@ fn collect_category(root: &Path, def: &CategoryDef) -> Result<(BTreeMap<String, 
                 raw
             };
             bytes = data.len() as u64;
-            map.insert(def.path.rsplit('/').next().unwrap_or(def.path).to_string(), b64_encode(&data));
+            map.insert(
+                def.path.rsplit('/').next().unwrap_or(def.path).to_string(),
+                b64_encode(&data),
+            );
         }
         return Ok((map, bytes));
     }
@@ -804,7 +866,11 @@ fn collect_category(root: &Path, def: &CategoryDef) -> Result<(BTreeMap<String, 
 // API publica
 // ---------------------------------------------------------------------------
 
-pub fn create_backup_at(root: &Path, label: Option<&str>, selected: &[String]) -> Result<BackupResult, String> {
+pub fn create_backup_at(
+    root: &Path,
+    label: Option<&str>,
+    selected: &[String],
+) -> Result<BackupResult, String> {
     create_backup_at_protecting(root, label, selected, &[])
 }
 
@@ -825,7 +891,10 @@ fn create_backup_at_protecting(
     if chosen.is_empty() {
         return Err("Selecione ao menos uma categoria para o backup.".to_string());
     }
-    if let Some(unknown) = selected.iter().find(|id| !CATEGORIES.iter().any(|d| d.id == id.as_str())) {
+    if let Some(unknown) = selected
+        .iter()
+        .find(|id| !CATEGORIES.iter().any(|d| d.id == id.as_str()))
+    {
         return Err(format!("Categoria de backup desconhecida: {unknown}"));
     }
 
@@ -836,7 +905,11 @@ fn create_backup_at_protecting(
     for def in &chosen {
         let (files, bytes) = collect_category(root, def)?;
         for (rel, encoded) in &files {
-            let path = if def.is_dir { format!("{}/{}", def.path, rel) } else { def.path.to_string() };
+            let path = if def.is_dir {
+                format!("{}/{}", def.path, rel)
+            } else {
+                def.path.to_string()
+            };
             let size = b64_decode(encoded).map(|raw| raw.len() as u64).unwrap_or(0);
             manifest_files.push(BackupManifestFile { path, size });
         }
@@ -851,20 +924,29 @@ fn create_backup_at_protecting(
     }
 
     let contains_credentials = payload_contains_credentials(&payload);
-    let inner = EncryptedPayload { categories: summaries.clone(), payload };
-    let inner_json = serde_json::to_vec(&inner).map_err(|e| format!("Falha ao serializar o conteúdo do backup: {e}"))?;
+    let inner = EncryptedPayload {
+        categories: summaries.clone(),
+        payload,
+    };
+    let inner_json = serde_json::to_vec(&inner)
+        .map_err(|e| format!("Falha ao serializar o conteúdo do backup: {e}"))?;
     let protected = dpapi_protect_bytes(&inner_json)?;
     let payload_b64 = b64_encode(&protected);
     let manifest_count = manifest_files.len() as u32;
     let mut pkg = BackupPackageV2 {
         format: BACKUP_FORMAT.to_string(),
         version: BACKUP_FORMAT_VERSION_V2,
-        encryption: BackupEncryption { method: "dpapi".to_string() },
+        encryption: BackupEncryption {
+            method: "dpapi".to_string(),
+        },
         created_at: format_iso_utc(created_ms),
         created_at_ms: created_ms,
         app_version: APP_VERSION.to_string(),
         contains_credentials,
-        manifest: BackupManifestV2 { files: manifest_files, count: manifest_count },
+        manifest: BackupManifestV2 {
+            files: manifest_files,
+            count: manifest_count,
+        },
         payload_b64,
         header_hash: String::new(),
     };
@@ -874,13 +956,19 @@ fn create_backup_at_protecting(
     fs::create_dir_all(settings::backups_dir(root))
         .map_err(|e| format!("Falha ao criar a pasta de backups: {e}"))?;
     let path = unique_backup_path(root, label, created_ms);
-    let json = serde_json::to_string_pretty(&pkg).map_err(|e| format!("Falha ao serializar o backup: {e}"))?;
+    let json = serde_json::to_string_pretty(&pkg)
+        .map_err(|e| format!("Falha ao serializar o backup: {e}"))?;
     if json.len() as u64 > MAX_BACKUP_BYTES * 2 {
         return Err("O backup gerado excede o limite de tamanho permitido.".to_string());
     }
     atomic_write(&path, json.as_bytes())?;
-    let size_bytes = fs::metadata(&path).map(|m| m.len()).unwrap_or(json.len() as u64);
-    let file_name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let size_bytes = fs::metadata(&path)
+        .map(|m| m.len())
+        .unwrap_or(json.len() as u64);
+    let file_name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
 
     let total_items: u32 = summaries.iter().map(|c| c.item_count).sum();
     crate::diagnostics::record(
@@ -931,7 +1019,9 @@ fn create_backup_at_protecting(
 
 pub fn list_backups_at(root: &Path) -> Vec<BackupListItem> {
     let dir = settings::backups_dir(root);
-    let Ok(entries) = fs::read_dir(&dir) else { return Vec::new() };
+    let Ok(entries) = fs::read_dir(&dir) else {
+        return Vec::new();
+    };
     let mut out = Vec::new();
     for entry in entries.flatten() {
         let path = entry.path();
@@ -954,7 +1044,10 @@ pub fn list_backups_at(root: &Path) -> Vec<BackupListItem> {
             .map(|d| d.as_millis() as u64)
             .unwrap_or(0);
         out.push(BackupListItem {
-            file_name: path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
+            file_name: path
+                .file_name()
+                .map(|n| n.to_string_lossy().to_string())
+                .unwrap_or_default(),
             size_bytes: meta.len(),
             modified_at_ms,
         });
@@ -967,7 +1060,10 @@ fn parse_package(raw: &str) -> Result<BackupPackage, String> {
     let pkg: BackupPackage = serde_json::from_str(raw)
         .map_err(|e| format!("Arquivo não é um backup válido do ZENTRA: {e}"))?;
     if pkg.format != BACKUP_FORMAT {
-        return Err(format!("Formato não reconhecido: “{}”. Esperado “zentra-backup”.", pkg.format));
+        return Err(format!(
+            "Formato não reconhecido: “{}”. Esperado “zentra-backup”.",
+            pkg.format
+        ));
     }
     if pkg.format_version != BACKUP_FORMAT_VERSION {
         return Err(format!(
@@ -1000,7 +1096,10 @@ fn parse_package_v2(raw: &str) -> Result<(BackupPackageV2, EncryptedPayload), St
     let pkg: BackupPackageV2 = serde_json::from_str(raw)
         .map_err(|e| format!("Arquivo não é um backup v2 válido do ZENTRA: {e}"))?;
     if pkg.format != BACKUP_FORMAT {
-        return Err(format!("Formato não reconhecido: “{}”. Esperado “zentra-backup”.", pkg.format));
+        return Err(format!(
+            "Formato não reconhecido: “{}”. Esperado “zentra-backup”.",
+            pkg.format
+        ));
     }
     if pkg.version != BACKUP_FORMAT_VERSION_V2 {
         return Err(format!(
@@ -1048,7 +1147,8 @@ fn read_package(root: &Path, file_name: &str) -> Result<(LoadedPackage, u64), St
     let raw = fs::read_to_string(&path).map_err(|e| format!("Falha ao ler o backup: {e}"))?;
     let value: Value = serde_json::from_str(&raw)
         .map_err(|e| format!("Arquivo não é um backup válido do ZENTRA: {e}"))?;
-    let is_v2 = value.get("version").and_then(|v| v.as_u64()) == Some(2) || value.get("payload_b64").is_some();
+    let is_v2 = value.get("version").and_then(|v| v.as_u64()) == Some(2)
+        || value.get("payload_b64").is_some();
     if is_v2 {
         let (pkg, inner) = parse_package_v2(&raw)?;
         Ok((LoadedPackage::V2 { pkg, inner }, size))
@@ -1067,7 +1167,9 @@ fn build_inspection_categories(
     let mut categories = Vec::new();
     for (id, files) in payload {
         let Some(def) = CATEGORIES.iter().find(|c| c.id == id) else {
-            warnings.push(format!("Categoria desconhecida no backup: {id} (será ignorada)."));
+            warnings.push(format!(
+                "Categoria desconhecida no backup: {id} (será ignorada)."
+            ));
             continue;
         };
         let (current, _) = collect_category(root, def).unwrap_or_default();
@@ -1105,9 +1207,11 @@ pub fn inspect_backup_at(root: &Path, file_name: &str) -> Result<BackupInspectio
             let mut warnings = Vec::new();
             warnings.push("Backup antigo (v1) — sem criptografia.".to_string());
             if pkg.header_hash.is_none() {
-                warnings.push("Metadata sem integridade verificada (headerHash ausente).".to_string());
+                warnings
+                    .push("Metadata sem integridade verificada (headerHash ausente).".to_string());
             }
-            let categories = build_inspection_categories(root, &pkg.payload, &pkg.categories, &mut warnings);
+            let categories =
+                build_inspection_categories(root, &pkg.payload, &pkg.categories, &mut warnings);
             Ok(BackupInspection {
                 file_name: file_name.to_string(),
                 size_bytes: size,
@@ -1135,7 +1239,8 @@ pub fn inspect_backup_at(root: &Path, file_name: &str) -> Result<BackupInspectio
             let computed = header_hash_v2(&pkg);
             let integrity_ok = computed == pkg.header_hash;
             let mut warnings = Vec::new();
-            let categories = build_inspection_categories(root, &inner.payload, &inner.categories, &mut warnings);
+            let categories =
+                build_inspection_categories(root, &inner.payload, &inner.categories, &mut warnings);
             Ok(BackupInspection {
                 file_name: file_name.to_string(),
                 size_bytes: size,
@@ -1166,9 +1271,10 @@ fn rollback_written(written: &[(PathBuf, Option<Vec<u8>>)]) -> Vec<String> {
     let mut errors = Vec::new();
     for (target, original) in written.iter().rev() {
         let outcome = match original {
-            Some(bytes) => atomic_write(target, bytes).map_err(|e| format!("{}: {e}", target.display())),
-            None => fs::remove_file(target)
-                .map_err(|e| format!("{}: {e}", target.display())),
+            Some(bytes) => {
+                atomic_write(target, bytes).map_err(|e| format!("{}: {e}", target.display()))
+            }
+            None => fs::remove_file(target).map_err(|e| format!("{}: {e}", target.display())),
         };
         if let Err(error) = outcome {
             errors.push(error);
@@ -1177,7 +1283,11 @@ fn rollback_written(written: &[(PathBuf, Option<Vec<u8>>)]) -> Vec<String> {
     errors
 }
 
-pub fn restore_backup_at(root: &Path, file_name: &str, selected: &[String]) -> Result<RestoreResult, String> {
+pub fn restore_backup_at(
+    root: &Path,
+    file_name: &str,
+    selected: &[String],
+) -> Result<RestoreResult, String> {
     let (loaded, _) = read_package(root, file_name)?;
     let (summaries_list, payload_map, mut warnings, v1) = match loaded {
         LoadedPackage::V1(pkg) => {
@@ -1205,12 +1315,18 @@ pub fn restore_backup_at(root: &Path, file_name: &str, selected: &[String]) -> R
     if selected_ids.is_empty() {
         return Err("Selecione ao menos uma categoria para restaurar.".to_string());
     }
-    if let Some(unknown) = selected.iter().find(|id| !CATEGORIES.iter().any(|d| d.id == id.as_str())) {
+    if let Some(unknown) = selected
+        .iter()
+        .find(|id| !CATEGORIES.iter().any(|d| d.id == id.as_str()))
+    {
         return Err(format!("Categoria desconhecida: {unknown}"));
     }
     for id in &selected_ids {
         if !summaries_list.iter().any(|c| &c.id == id) {
-            return Err(format!("A categoria “{}” não está presente neste backup.", display_errors_for(id)));
+            return Err(format!(
+                "A categoria “{}” não está presente neste backup.",
+                display_errors_for(id)
+            ));
         }
     }
 
@@ -1218,11 +1334,15 @@ pub fn restore_backup_at(root: &Path, file_name: &str, selected: &[String]) -> R
     let mut pending: Vec<(PathBuf, Vec<u8>)> = Vec::new();
     let mut restored = Vec::new();
     for id in &selected_ids {
-        let def = CATEGORIES.iter().find(|c| c.id == id).expect("categoria validada");
+        let def = CATEGORIES
+            .iter()
+            .find(|c| c.id == id)
+            .expect("categoria validada");
         let files = payload_map.get(id).cloned().unwrap_or_default();
         let mut count = 0u32;
         for (key, encoded) in &files {
-            let bytes = b64_decode(encoded).map_err(|e| format!("Conteúdo inválido em “{}”: {e}", def.label))?;
+            let bytes = b64_decode(encoded)
+                .map_err(|e| format!("Conteúdo inválido em “{}”: {e}", def.label))?;
             let target = if def.is_dir {
                 if !is_safe_relative(key) {
                     return Err(format!("Caminho inválido no backup: {key}"));
@@ -1246,7 +1366,10 @@ pub fn restore_backup_at(root: &Path, file_name: &str, selected: &[String]) -> R
             count += 1;
         }
         if files.is_empty() {
-            warnings.push(format!("“{}” não tinha itens no backup; nada foi alterado nessa categoria.", def.label));
+            warnings.push(format!(
+                "“{}” não tinha itens no backup; nada foi alterado nessa categoria.",
+                def.label
+            ));
         }
         restored.push(RestoredCategory {
             id: def.id.to_string(),
@@ -1335,11 +1458,16 @@ pub fn backups_list() -> Vec<BackupListItem> {
 }
 
 #[tauri::command]
-pub async fn backup_create(label: Option<String>, categories: Vec<String>) -> Result<BackupResult, String> {
+pub async fn backup_create(
+    label: Option<String>,
+    categories: Vec<String>,
+) -> Result<BackupResult, String> {
     let root = settings::data_dir();
-    tauri::async_runtime::spawn_blocking(move || create_backup_at(&root, label.as_deref(), &categories))
-        .await
-        .map_err(|e| format!("Falha interna ao criar o backup: {e}"))?
+    tauri::async_runtime::spawn_blocking(move || {
+        create_backup_at(&root, label.as_deref(), &categories)
+    })
+    .await
+    .map_err(|e| format!("Falha interna ao criar o backup: {e}"))?
 }
 
 #[tauri::command]
@@ -1351,7 +1479,10 @@ pub async fn backup_inspect(file_name: String) -> Result<BackupInspection, Strin
 }
 
 #[tauri::command]
-pub async fn backup_restore(file_name: String, categories: Vec<String>) -> Result<RestoreResult, String> {
+pub async fn backup_restore(
+    file_name: String,
+    categories: Vec<String>,
+) -> Result<RestoreResult, String> {
     let root = settings::data_dir();
     tauri::async_runtime::spawn_blocking(move || restore_backup_at(&root, &file_name, &categories))
         .await
@@ -1393,7 +1524,11 @@ mod tests {
         fs::write(root.join("settings.json"), br#"{"language":"pt-BR"}"#).unwrap();
         fs::write(root.join("appearance.json"), br#"{"theme":"dark"}"#).unwrap();
         fs::create_dir_all(root.join("manifests")).unwrap();
-        fs::write(root.join("manifests").join("custom.client.json"), br#"{"id":"custom"}"#).unwrap();
+        fs::write(
+            root.join("manifests").join("custom.client.json"),
+            br#"{"id":"custom"}"#,
+        )
+        .unwrap();
 
         let selected = vec![
             "preferences".to_string(),
@@ -1403,8 +1538,24 @@ mod tests {
         ];
         let created = create_backup_at(&root, Some("Antes de atualizar"), &selected).unwrap();
         assert!(created.file_name.starts_with("antes-de-atualizar-"));
-        assert_eq!(created.categories.iter().find(|c| c.id == "preferences").unwrap().item_count, 1);
-        assert_eq!(created.categories.iter().find(|c| c.id == "providers").unwrap().item_count, 0);
+        assert_eq!(
+            created
+                .categories
+                .iter()
+                .find(|c| c.id == "preferences")
+                .unwrap()
+                .item_count,
+            1
+        );
+        assert_eq!(
+            created
+                .categories
+                .iter()
+                .find(|c| c.id == "providers")
+                .unwrap()
+                .item_count,
+            0
+        );
         assert_eq!(created.digest.len(), 64);
 
         // Altera os dados atuais e verifica conflito.
@@ -1412,18 +1563,33 @@ mod tests {
         let inspection = inspect_backup_at(&root, &created.file_name).unwrap();
         assert!(inspection.valid);
         assert!(inspection.integrity_ok);
-        let pref = inspection.categories.iter().find(|c| c.id == "preferences").unwrap();
+        let pref = inspection
+            .categories
+            .iter()
+            .find(|c| c.id == "preferences")
+            .unwrap();
         assert!(pref.conflict);
         assert_eq!(pref.current_item_count, 1);
-        let visual = inspection.categories.iter().find(|c| c.id == "visualProfiles").unwrap();
+        let visual = inspection
+            .categories
+            .iter()
+            .find(|c| c.id == "visualProfiles")
+            .unwrap();
         assert!(!visual.conflict);
 
-        let result = restore_backup_at(&root, &created.file_name, &["preferences".to_string()]).unwrap();
+        let result =
+            restore_backup_at(&root, &created.file_name, &["preferences".to_string()]).unwrap();
         assert_eq!(result.files_written, 1);
         assert!(result.safety_backup.starts_with("pre-restore-"));
-        assert_eq!(fs::read_to_string(root.join("settings.json")).unwrap(), r#"{"language":"pt-BR"}"#);
+        assert_eq!(
+            fs::read_to_string(root.join("settings.json")).unwrap(),
+            r#"{"language":"pt-BR"}"#
+        );
         // A categoria nao selecionada nao foi alterada.
-        assert_eq!(fs::read_to_string(root.join("appearance.json")).unwrap(), r#"{"theme":"dark"}"#);
+        assert_eq!(
+            fs::read_to_string(root.join("appearance.json")).unwrap(),
+            r#"{"theme":"dark"}"#
+        );
         // O backup de seguranca guarda o estado anterior (en).
         let safety_path = settings::backups_dir(&root).join(&result.safety_backup);
         assert!(safety_path.is_file());
@@ -1431,7 +1597,8 @@ mod tests {
         assert!(safety_inspection.valid);
 
         // v2 protegido por DPAPI: JSON nao contem o conteudo em claro.
-        let raw = fs::read_to_string(settings::backups_dir(&root).join(&created.file_name)).unwrap();
+        let raw =
+            fs::read_to_string(settings::backups_dir(&root).join(&created.file_name)).unwrap();
         let value: Value = serde_json::from_str(&raw).unwrap();
         assert_eq!(value["version"], 2);
         assert_eq!(value["encryption"]["method"], "dpapi");
@@ -1463,14 +1630,18 @@ mod tests {
         value["payload_b64"] = Value::String(payload);
         fs::write(&path, serde_json::to_string_pretty(&value).unwrap()).unwrap();
         assert!(inspect_backup_at(&root, &created.file_name).is_err());
-        assert!(restore_backup_at(&root, &created.file_name, &["preferences".to_string()]).is_err());
+        assert!(
+            restore_backup_at(&root, &created.file_name, &["preferences".to_string()]).is_err()
+        );
 
         // Altera containsCredentials sem atualizar headerHash.
         let mut value: Value = serde_json::from_str(&raw).unwrap();
         value["containsCredentials"] = Value::Bool(true);
         fs::write(&path, serde_json::to_string_pretty(&value).unwrap()).unwrap();
         assert!(inspect_backup_at(&root, &created.file_name).is_err());
-        assert!(restore_backup_at(&root, &created.file_name, &["preferences".to_string()]).is_err());
+        assert!(
+            restore_backup_at(&root, &created.file_name, &["preferences".to_string()]).is_err()
+        );
         let _ = fs::remove_dir_all(&root);
     }
 
@@ -1485,17 +1656,28 @@ mod tests {
         )
         .unwrap();
         let created = create_backup_at(&root, None, &["providers".to_string()]).unwrap();
-        let raw = fs::read_to_string(settings::backups_dir(&root).join(&created.file_name)).unwrap();
+        let raw =
+            fs::read_to_string(settings::backups_dir(&root).join(&created.file_name)).unwrap();
         assert!(!raw.contains("valor-ficticio-nao-real"));
         let inspection = inspect_backup_at(&root, &created.file_name).unwrap();
         assert!(inspection.valid);
         assert!(inspection.encrypted);
-        assert!(!inspection.contains_credentials, "backup nao carrega credencial (D10)");
+        assert!(
+            !inspection.contains_credentials,
+            "backup nao carrega credencial (D10)"
+        );
         let (loaded, _) = read_package(&root, &created.file_name).unwrap();
-        let LoadedPackage::V2 { pkg: _, inner } = loaded else { panic!("esperado backup v2") };
-        let stored: Value =
-            serde_json::from_slice(&b64_decode(&inner.payload["providers"]["providers.json"]).unwrap()).unwrap();
-        assert!(stored["providers"][0].get("apiKey").is_none(), "apiKey removido do backup");
+        let LoadedPackage::V2 { pkg: _, inner } = loaded else {
+            panic!("esperado backup v2")
+        };
+        let stored: Value = serde_json::from_slice(
+            &b64_decode(&inner.payload["providers"]["providers.json"]).unwrap(),
+        )
+        .unwrap();
+        assert!(
+            stored["providers"][0].get("apiKey").is_none(),
+            "apiKey removido do backup"
+        );
         assert_eq!(stored["providers"][0]["name"], "exemplo");
         assert_eq!(stored["credential_included"], Value::Bool(false));
         let _ = fs::remove_dir_all(&root);
@@ -1521,7 +1703,10 @@ mod tests {
                 bytes,
             }],
             payload: BTreeMap::from([(def.id.to_string(), files)]),
-            integrity: BackupIntegrity { algorithm: "sha256".to_string(), digest: String::new() },
+            integrity: BackupIntegrity {
+                algorithm: "sha256".to_string(),
+                digest: String::new(),
+            },
             header_hash: None,
         };
         pkg.integrity.digest = compute_digest(&pkg);
@@ -1538,27 +1723,59 @@ mod tests {
     #[test]
     fn v1_with_headerhash_restores_and_old_v1_warns_about_metadata() {
         let root = test_root("v1-compat");
-        let with_header = write_v1_backup(&root, "v1-header", br#"{"language":"pt-BR","origem":"v1"}"#, true);
+        let with_header = write_v1_backup(
+            &root,
+            "v1-header",
+            br#"{"language":"pt-BR","origem":"v1"}"#,
+            true,
+        );
         let inspection = inspect_backup_at(&root, &with_header).unwrap();
         assert!(inspection.valid);
         assert!(inspection.integrity_ok);
         assert!(!inspection.encrypted);
         assert_eq!(inspection.format_version, 1);
-        assert!(inspection.warnings.iter().any(|w| w.contains("Backup antigo (v1) — sem criptografia")));
-        assert!(!inspection.warnings.iter().any(|w| w.contains("Metadata sem integridade")));
+        assert!(inspection
+            .warnings
+            .iter()
+            .any(|w| w.contains("Backup antigo (v1) — sem criptografia")));
+        assert!(!inspection
+            .warnings
+            .iter()
+            .any(|w| w.contains("Metadata sem integridade")));
         fs::write(root.join("settings.json"), br#"{"language":"en"}"#).unwrap();
-        let restored = restore_backup_at(&root, &with_header, &["preferences".to_string()]).unwrap();
-        assert!(restored.warnings.iter().any(|w| w.contains("Backup antigo (v1) — sem criptografia")));
-        assert_eq!(fs::read_to_string(root.join("settings.json")).unwrap(), r#"{"language":"pt-BR","origem":"v1"}"#);
+        let restored =
+            restore_backup_at(&root, &with_header, &["preferences".to_string()]).unwrap();
+        assert!(restored
+            .warnings
+            .iter()
+            .any(|w| w.contains("Backup antigo (v1) — sem criptografia")));
+        assert_eq!(
+            fs::read_to_string(root.join("settings.json")).unwrap(),
+            r#"{"language":"pt-BR","origem":"v1"}"#
+        );
 
-        let old = write_v1_backup(&root, "v1-antigo", br#"{"language":"pt-BR","origem":"antigo"}"#, false);
+        let old = write_v1_backup(
+            &root,
+            "v1-antigo",
+            br#"{"language":"pt-BR","origem":"antigo"}"#,
+            false,
+        );
         let old_inspection = inspect_backup_at(&root, &old).unwrap();
         assert!(old_inspection.valid);
-        assert!(old_inspection.warnings.iter().any(|w| w.contains("Metadata sem integridade verificada")));
+        assert!(old_inspection
+            .warnings
+            .iter()
+            .any(|w| w.contains("Metadata sem integridade verificada")));
         fs::write(root.join("settings.json"), br#"{"language":"en"}"#).unwrap();
         let old_restored = restore_backup_at(&root, &old, &["preferences".to_string()]).unwrap();
-        assert!(old_restored.warnings.iter().any(|w| w.contains("Metadata sem integridade verificada")));
-        assert_eq!(fs::read_to_string(root.join("settings.json")).unwrap(), r#"{"language":"pt-BR","origem":"antigo"}"#);
+        assert!(old_restored
+            .warnings
+            .iter()
+            .any(|w| w.contains("Metadata sem integridade verificada")));
+        assert_eq!(
+            fs::read_to_string(root.join("settings.json")).unwrap(),
+            r#"{"language":"pt-BR","origem":"antigo"}"#
+        );
         let _ = fs::remove_dir_all(&root);
     }
 
@@ -1579,7 +1796,11 @@ mod tests {
     #[test]
     fn restore_failure_rolls_back_partial_changes() {
         let source = test_root("rollback-source");
-        fs::write(source.join("settings.json"), br#"{"language":"en","origem":"backup"}"#).unwrap();
+        fs::write(
+            source.join("settings.json"),
+            br#"{"language":"en","origem":"backup"}"#,
+        )
+        .unwrap();
         fs::create_dir_all(source.join("manifests")).unwrap();
         fs::write(source.join("manifests").join("a.json"), br#"{"id":"a"}"#).unwrap();
         fs::write(source.join("manifests").join("z.json"), br#"{"id":"z"}"#).unwrap();
@@ -1587,7 +1808,11 @@ mod tests {
         let created = create_backup_at(&source, Some("rollback"), &selected).unwrap();
 
         let target = test_root("rollback-target");
-        fs::write(target.join("settings.json"), br#"{"language":"pt-BR","origem":"atual"}"#).unwrap();
+        fs::write(
+            target.join("settings.json"),
+            br#"{"language":"pt-BR","origem":"atual"}"#,
+        )
+        .unwrap();
         fs::create_dir_all(target.join("manifests").join("z.json")).unwrap();
         fs::create_dir_all(settings::backups_dir(&target)).unwrap();
         fs::copy(
@@ -1617,7 +1842,11 @@ mod tests {
     fn backup_from_one_root_restores_into_another_temporary_root() {
         let source = test_root("restore-source");
         let target = test_root("restore-target");
-        fs::write(source.join("settings.json"), br#"{"language":"en","note":"origem"}"#).unwrap();
+        fs::write(
+            source.join("settings.json"),
+            br#"{"language":"en","note":"origem"}"#,
+        )
+        .unwrap();
         fs::create_dir_all(source.join("manifests")).unwrap();
         fs::write(
             source.join("manifests").join("teste-zentra.json"),
@@ -1648,12 +1877,18 @@ mod tests {
         assert!(inspection.valid);
         assert!(inspection.integrity_ok);
         assert_eq!(inspection.categories.len(), 2);
-        let pref = inspection.categories.iter().find(|c| c.id == "preferences").unwrap();
+        let pref = inspection
+            .categories
+            .iter()
+            .find(|c| c.id == "preferences")
+            .unwrap();
         assert!(pref.conflict);
 
         let result = restore_backup_at(&target, &created.file_name, &selected).unwrap();
         assert_eq!(result.files_written, 2);
-        assert!(settings::backups_dir(&target).join(&result.safety_backup).is_file());
+        assert!(settings::backups_dir(&target)
+            .join(&result.safety_backup)
+            .is_file());
         assert_eq!(
             fs::read_to_string(target.join("settings.json")).unwrap(),
             r#"{"language":"en","note":"origem"}"#
@@ -1676,8 +1911,10 @@ mod tests {
     fn pre_restore_safety_backup_is_v2_dpapi() {
         let root = test_root("pre-restore-v2");
         fs::write(root.join("settings.json"), br#"{"language":"pt-BR"}"#).unwrap();
-        let created = create_backup_at(&root, Some("origem"), &["preferences".to_string()]).unwrap();
-        let restored = restore_backup_at(&root, &created.file_name, &["preferences".to_string()]).unwrap();
+        let created =
+            create_backup_at(&root, Some("origem"), &["preferences".to_string()]).unwrap();
+        let restored =
+            restore_backup_at(&root, &created.file_name, &["preferences".to_string()]).unwrap();
         assert!(restored.safety_backup.starts_with("pre-restore-"));
         let path = settings::backups_dir(&root).join(&restored.safety_backup);
         let raw = fs::read_to_string(&path).unwrap();
@@ -1699,7 +1936,9 @@ mod tests {
         assert_eq!(inspection.format_version, 2);
         assert!(inspection.warnings.is_empty());
         // O backup restaurado continua na pasta (protegido na operacao atual).
-        assert!(settings::backups_dir(&root).join(&created.file_name).is_file());
+        assert!(settings::backups_dir(&root)
+            .join(&created.file_name)
+            .is_file());
         let _ = fs::remove_dir_all(&root);
     }
 
@@ -1727,8 +1966,13 @@ mod tests {
         let backups = settings::backups_dir(&root);
         fs::create_dir_all(&backups).unwrap();
         fs::create_dir_all(backups.join("migration-20260101-000000")).unwrap();
-        fs::write(backups.join("migration-20260101-000000").join("manifest.json"), br#"{"legado":true}"#)
-            .unwrap();
+        fs::write(
+            backups
+                .join("migration-20260101-000000")
+                .join("manifest.json"),
+            br#"{"legado":true}"#,
+        )
+        .unwrap();
         fs::write(backups.join("migration-legado.zentra-backup"), b"{}").unwrap();
 
         // FLAKY-1: rotulos com indice fixo tornam os nomes unicos sem depender
@@ -1744,14 +1988,29 @@ mod tests {
         let mut expected_normal: Vec<String> = created[2..].to_vec();
         expected_normal.sort();
         let normals = pool_files(&backups, "backup");
-        assert_eq!(normals, expected_normal, "retencao deve manter os 10 backups normais mais recentes");
-        assert!(!backups.join(&created[0]).exists(), "o backup mais antigo deve ser removido");
-        assert!(!backups.join(&created[1]).exists(), "o segundo backup mais antigo deve ser removido");
+        assert_eq!(
+            normals, expected_normal,
+            "retencao deve manter os 10 backups normais mais recentes"
+        );
+        assert!(
+            !backups.join(&created[0]).exists(),
+            "o backup mais antigo deve ser removido"
+        );
+        assert!(
+            !backups.join(&created[1]).exists(),
+            "o segundo backup mais antigo deve ser removido"
+        );
         for name in &created[2..] {
-            assert!(backups.join(name).is_file(), "backup recente ausente: {name}");
+            assert!(
+                backups.join(name).is_file(),
+                "backup recente ausente: {name}"
+            );
         }
         assert!(backups.join("migration-legado.zentra-backup").is_file());
-        assert!(backups.join("migration-20260101-000000").join("manifest.json").is_file());
+        assert!(backups
+            .join("migration-20260101-000000")
+            .join("manifest.json")
+            .is_file());
 
         // Pool pre-restore e separado dos backups normais.
         let mut pre = Vec::new();
@@ -1763,13 +2022,25 @@ mod tests {
         let mut expected_pre: Vec<String> = pre[1..].to_vec();
         expected_pre.sort();
         let pre_files = pool_files(&backups, "pre-restore");
-        assert_eq!(pre_files, expected_pre, "retencao deve manter os 10 backups pre-restore mais recentes");
-        assert!(!backups.join(&pre[0]).exists(), "o backup pre-restore mais antigo deve ser removido");
+        assert_eq!(
+            pre_files, expected_pre,
+            "retencao deve manter os 10 backups pre-restore mais recentes"
+        );
+        assert!(
+            !backups.join(&pre[0]).exists(),
+            "o backup pre-restore mais antigo deve ser removido"
+        );
         for name in &pre[1..] {
-            assert!(backups.join(name).is_file(), "backup pre-restore recente ausente: {name}");
+            assert!(
+                backups.join(name).is_file(),
+                "backup pre-restore recente ausente: {name}"
+            );
         }
         let normals_after = pool_files(&backups, "backup");
-        assert_eq!(normals_after, expected_normal, "pool normal nao e afetado pelo pre-restore");
+        assert_eq!(
+            normals_after, expected_normal,
+            "pool normal nao e afetado pelo pre-restore"
+        );
         assert!(backups.join("migration-legado.zentra-backup").is_file());
         let _ = fs::remove_dir_all(&root);
     }
@@ -1822,18 +2093,31 @@ mod tests {
             ),
         )
         .unwrap();
-        fs::write(root.join("core.token"), b"{\"blob\":\"TOKEN-NAO-PODE-VAZAR\"}").unwrap();
+        fs::write(
+            root.join("core.token"),
+            b"{\"blob\":\"TOKEN-NAO-PODE-VAZAR\"}",
+        )
+        .unwrap();
         fs::write(root.join("settings.json"), br#"{"language":"pt-BR"}"#).unwrap();
 
         let item = create_backup_at(
             &root,
             Some("d10"),
-            &["preferences".to_string(), "providers".to_string(), "logs".to_string()],
+            &[
+                "preferences".to_string(),
+                "providers".to_string(),
+                "logs".to_string(),
+            ],
         )
         .unwrap();
         let (loaded, _) = read_package(&root, &item.file_name).unwrap();
-        let LoadedPackage::V2 { pkg, inner } = loaded else { panic!("esperado backup v2") };
-        assert!(!pkg.contains_credentials, "backup sem credencial nao marca containsCredentials");
+        let LoadedPackage::V2 { pkg, inner } = loaded else {
+            panic!("esperado backup v2")
+        };
+        assert!(
+            !pkg.contains_credentials,
+            "backup sem credencial nao marca containsCredentials"
+        );
         for (category, files) in &inner.payload {
             for (key, encoded) in files {
                 assert!(
@@ -1842,7 +2126,8 @@ mod tests {
                 );
                 let raw = b64_decode(encoded).unwrap();
                 assert!(
-                    !raw.windows(secret_blob.len()).any(|w| w == secret_blob.as_bytes()),
+                    !raw.windows(secret_blob.len())
+                        .any(|w| w == secret_blob.as_bytes()),
                     "blob DPAPI vazou em {category}/{key}"
                 );
                 assert!(
@@ -1857,11 +2142,20 @@ mod tests {
         let p1 = &providers["providers"][0];
         assert_eq!(p1["id"], "p1");
         assert_eq!(p1["order"], 1);
-        assert!(p1.get("credential_dpapi").is_none(), "credential_dpapi removido do backup");
+        assert!(
+            p1.get("credential_dpapi").is_none(),
+            "credential_dpapi removido do backup"
+        );
         let raw_backup = fs::read(settings::backups_dir(&root).join(&item.file_name)).unwrap();
         let raw_backup_text = String::from_utf8_lossy(&raw_backup);
-        assert!(!raw_backup_text.contains(secret_blob), "arquivo de backup nao contem o blob");
-        assert!(!raw_backup_text.contains("TOKEN-NAO-PODE-VAZAR"), "arquivo de backup nao contem o token");
+        assert!(
+            !raw_backup_text.contains(secret_blob),
+            "arquivo de backup nao contem o blob"
+        );
+        assert!(
+            !raw_backup_text.contains("TOKEN-NAO-PODE-VAZAR"),
+            "arquivo de backup nao contem o token"
+        );
         let _ = fs::remove_dir_all(&root);
     }
 
@@ -1904,10 +2198,15 @@ mod tests {
         )
         .unwrap();
 
-        let result = restore_backup_at(&root, &item.file_name, &["providers".to_string()]).expect("restore");
+        let result =
+            restore_backup_at(&root, &item.file_name, &["providers".to_string()]).expect("restore");
         assert_eq!(result.files_written, 1);
-        let restored: Value = serde_json::from_slice(&fs::read(root.join("providers.json")).unwrap()).unwrap();
-        assert!(restored.get("credential_included").is_none(), "marcador removido ao restaurar");
+        let restored: Value =
+            serde_json::from_slice(&fs::read(root.join("providers.json")).unwrap()).unwrap();
+        assert!(
+            restored.get("credential_included").is_none(),
+            "marcador removido ao restaurar"
+        );
         let list = restored["providers"].as_array().unwrap();
         let find = |id: &str| list.iter().find(|p| p["id"] == id).cloned();
         let p1 = find("p1").expect("p1 restaurado");
@@ -1921,7 +2220,10 @@ mod tests {
             find("p2").unwrap().get("credential_dpapi").is_none(),
             "sem credencial atual, fica sem credencial"
         );
-        assert!(find("p3").is_none(), "provedor fora do backup nao sobrevive");
+        assert!(
+            find("p3").is_none(),
+            "provedor fora do backup nao sobrevive"
+        );
         assert_eq!(
             fs::read(root.join("core.token")).unwrap(),
             b"TOKEN-ATUAL-DO-CORE",

@@ -269,7 +269,14 @@ mod tests {
         let root = test_root("lifecycle");
         let store = crate::zcore::providers::load_or_create(&root).unwrap();
         let runtime = CoreRuntime::new();
-        assert_eq!(status(&runtime), CoreStatus { state: "stopped".into(), addr: None, error: None });
+        assert_eq!(
+            status(&runtime),
+            CoreStatus {
+                state: "stopped".into(),
+                addr: None,
+                error: None
+            }
+        );
 
         let running = start(&runtime, &root, &test_config(), &store, &token_state())
             .await
@@ -291,7 +298,14 @@ mod tests {
         assert_eq!(snapshot.addr, Some(addr.clone()));
 
         let stopped = stop(&runtime).await.expect("stop");
-        assert_eq!(stopped, CoreStatus { state: "stopped".into(), addr: None, error: None });
+        assert_eq!(
+            stopped,
+            CoreStatus {
+                state: "stopped".into(),
+                addr: None,
+                error: None
+            }
+        );
         // stop com Core ja parado e no-op.
         assert_eq!(stop(&runtime).await.expect("stop no-op").state, "stopped");
 
@@ -313,7 +327,10 @@ mod tests {
             .await
             .expect("start 2");
         assert_eq!(second.state, "running");
-        assert_eq!(second.addr, first.addr, "segundo start devolve o mesmo listener");
+        assert_eq!(
+            second.addr, first.addr,
+            "segundo start devolve o mesmo listener"
+        );
         stop(&runtime).await.expect("stop");
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -364,8 +381,14 @@ mod tests {
         stop(&runtime).await.expect("stop");
         let log = std::fs::read_to_string(root.join("logs").join("diagnostics.log"))
             .expect("diagnostics.log");
-        assert!(log.contains("core-started"), "evento core-started registrado");
-        assert!(log.contains("core-stopped"), "evento core-stopped registrado");
+        assert!(
+            log.contains("core-started"),
+            "evento core-started registrado"
+        );
+        assert!(
+            log.contains("core-stopped"),
+            "evento core-stopped registrado"
+        );
         assert!(!log.contains(TOKEN), "token nunca vai para o log");
         let _ = std::fs::remove_dir_all(&root);
     }

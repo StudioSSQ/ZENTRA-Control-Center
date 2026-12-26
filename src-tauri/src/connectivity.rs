@@ -20,7 +20,7 @@ const EMBEDDED_MANIFESTS: &[&str] = &[
 const MAX_RUNTIME_MANIFESTS: usize = 32;
 
 const SCAN_METHODS: &[&str] = &[
-                "Caminhos de instalação, configuração e dados (variáveis de ambiente expandidas)",
+    "Caminhos de instalação, configuração e dados (variáveis de ambiente expandidas)",
     "Processos em execução (tasklist)",
     "Portas TCP locais (netstat)",
     "Registro de instalação do Windows (reg query)",
@@ -241,7 +241,11 @@ fn parse_session_list_body(status: u16, body: &str) -> Result<Vec<OpenCodeSessio
         .ok_or_else(|| "Resposta do serviço local sem lista de sessões reconhecida.".to_string())?;
     let mut out = Vec::new();
     for item in data {
-        let Some(id) = item.get("id").and_then(|v| v.as_str()).filter(|s| !s.trim().is_empty()) else {
+        let Some(id) = item
+            .get("id")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.trim().is_empty())
+        else {
             continue;
         };
         let title = item
@@ -305,7 +309,10 @@ pub fn runtime_manifests_dir() -> PathBuf {
 pub fn load_manifests() -> (Vec<ClientManifest>, Vec<String>) {
     let dir = runtime_manifests_dir();
     let (loaded, warnings) = load_manifests_from_dir(Some(&dir));
-    (loaded.into_iter().map(|item| item.manifest).collect(), warnings)
+    (
+        loaded.into_iter().map(|item| item.manifest).collect(),
+        warnings,
+    )
 }
 
 fn load_manifests_from_dir(runtime_dir: Option<&Path>) -> (Vec<LoadedManifest>, Vec<String>) {
@@ -326,7 +333,10 @@ fn load_manifests_from_dir(runtime_dir: Option<&Path>) -> (Vec<LoadedManifest>, 
             match parse_manifest(&raw) {
                 Ok(manifest) => {
                     let source_path = Some(format!("manifests/{file_name}"));
-                    if let Some(existing) = loaded.iter_mut().find(|item| item.manifest.id == manifest.id) {
+                    if let Some(existing) = loaded
+                        .iter_mut()
+                        .find(|item| item.manifest.id == manifest.id)
+                    {
                         if existing.origin == ManifestOrigin::Runtime {
                             warnings.push(format!(
                                 "O arquivo {file_name} substitui outro aplicativo adicionado por você com o mesmo identificador '{}'.",
@@ -420,9 +430,9 @@ fn valid_manifest_id(id: &str) -> bool {
             .next()
             .map(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
             .unwrap_or(false)
-        && id
-            .chars()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_' || c == '.')
+        && id.chars().all(|c| {
+            c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_' || c == '.'
+        })
 }
 
 pub fn parse_manifest(raw: &str) -> Result<ClientManifest, String> {
@@ -431,7 +441,10 @@ pub fn parse_manifest(raw: &str) -> Result<ClientManifest, String> {
     m.id = m.id.trim().to_string();
     m.display_name = m.display_name.trim().to_string();
     if m.manifest_version != 1 {
-        return Err(format!("Versão do arquivo não suportada: {}", m.manifest_version));
+        return Err(format!(
+            "Versão do arquivo não suportada: {}",
+            m.manifest_version
+        ));
     }
     if m.id.is_empty() || m.display_name.is_empty() {
         return Err("O arquivo precisa informar um identificador e um nome.".to_string());
@@ -451,9 +464,13 @@ pub fn parse_manifest(raw: &str) -> Result<ClientManifest, String> {
     Ok(m)
 }
 
-fn import_manifest_into_dir(runtime_dir: &Path, source: &Path) -> Result<ClientImportResult, String> {
+fn import_manifest_into_dir(
+    runtime_dir: &Path,
+    source: &Path,
+) -> Result<ClientImportResult, String> {
     const MAX_MANIFEST_BYTES: u64 = 512 * 1024;
-    let meta = fs::metadata(source).map_err(|e| format!("Arquivo não encontrado ou inacessível: {e}"))?;
+    let meta =
+        fs::metadata(source).map_err(|e| format!("Arquivo não encontrado ou inacessível: {e}"))?;
     if !meta.is_file() {
         return Err("O caminho selecionado não é um arquivo.".to_string());
     }
@@ -466,7 +483,8 @@ fn import_manifest_into_dir(runtime_dir: &Path, source: &Path) -> Result<ClientI
             MAX_MANIFEST_BYTES / 1024
         ));
     }
-    let raw = fs::read_to_string(source).map_err(|e| format!("Falha ao ler o arquivo selecionado: {e}"))?;
+    let raw = fs::read_to_string(source)
+        .map_err(|e| format!("Falha ao ler o arquivo selecionado: {e}"))?;
     let manifest = parse_manifest(&raw).map_err(|e| format!("Arquivo inválido: {e}"))?;
 
     // O id ja foi validado como [a-z0-9._-]; o nome de destino e sempre relativo a pasta.
@@ -478,10 +496,17 @@ fn import_manifest_into_dir(runtime_dir: &Path, source: &Path) -> Result<ClientI
     if let Ok(entries) = fs::read_dir(runtime_dir) {
         for entry in entries.flatten() {
             let path = entry.path();
-            let Some(name) = path.file_name().and_then(|n| n.to_str()).map(|n| n.to_string()) else {
+            let Some(name) = path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .map(|n| n.to_string())
+            else {
                 continue;
             };
-            if name.eq_ignore_ascii_case(&file_name) || !is_client_manifest_name(&name) || !path.is_file() {
+            if name.eq_ignore_ascii_case(&file_name)
+                || !is_client_manifest_name(&name)
+                || !path.is_file()
+            {
                 continue;
             }
             if let Ok(existing_raw) = fs::read_to_string(&path) {
@@ -519,7 +544,8 @@ fn import_manifest_into_dir(runtime_dir: &Path, source: &Path) -> Result<ClientI
 
     let canonical = format!(
         "{}\n",
-        serde_json::to_string_pretty(&manifest).map_err(|e| format!("Falha ao salvar o arquivo: {e}"))?
+        serde_json::to_string_pretty(&manifest)
+            .map_err(|e| format!("Falha ao salvar o arquivo: {e}"))?
     );
     crate::settings::atomic_write(&target, canonical.as_bytes())?;
 
@@ -556,7 +582,9 @@ fn import_manifest_from_source(source_path: &str) -> Result<ClientImportResult, 
 
 #[tauri::command]
 pub async fn import_client_manifest(source_path: String) -> Result<ClientImportResult, String> {
-    match tauri::async_runtime::spawn_blocking(move || import_manifest_from_source(&source_path)).await {
+    match tauri::async_runtime::spawn_blocking(move || import_manifest_from_source(&source_path))
+        .await
+    {
         Ok(result) => result,
         Err(_) => Err("Falha interna ao importar o aplicativo.".to_string()),
     }
@@ -791,7 +819,10 @@ fn create_manifest_in_dir(
     if let Ok(entries) = fs::read_dir(runtime_dir) {
         for entry in entries.flatten() {
             let path = entry.path();
-            let Some(existing_name) = path.file_name().and_then(|n| n.to_str()).map(|n| n.to_string())
+            let Some(existing_name) = path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .map(|n| n.to_string())
             else {
                 continue;
             };
@@ -819,7 +850,10 @@ fn create_manifest_in_dir(
     if let Some(path) = config_path {
         config_globs.push(config_glob_from_path(path)?);
     }
-    let ports: Vec<u16> = server_url.and_then(extract_local_port).into_iter().collect();
+    let ports: Vec<u16> = server_url
+        .and_then(extract_local_port)
+        .into_iter()
+        .collect();
     if config_globs.is_empty() && ports.is_empty() {
         return Err(
             "URL do servidor deve ser local (127.0.0.1 ou localhost) com porta explícita, ex.: http://127.0.0.1:8765; ou informe uma pasta/arquivo de configuração."
@@ -832,7 +866,10 @@ fn create_manifest_in_dir(
         .any(|g| g.to_lowercase().ends_with(".yaml") || g.to_lowercase().ends_with(".yml"))
     {
         vec!["yaml".to_string()]
-    } else if config_globs.iter().any(|g| g.to_lowercase().ends_with(".toml")) {
+    } else if config_globs
+        .iter()
+        .any(|g| g.to_lowercase().ends_with(".toml"))
+    {
         vec!["toml".to_string()]
     } else {
         vec!["json".to_string()]
@@ -867,8 +904,8 @@ fn create_manifest_in_dir(
             probe: "none".to_string(),
         },
     };
-    let raw = serde_json::to_string(&manifest)
-        .map_err(|e| format!("Falha ao salvar o arquivo: {e}"))?;
+    let raw =
+        serde_json::to_string(&manifest).map_err(|e| format!("Falha ao salvar o arquivo: {e}"))?;
     let parsed = parse_manifest(&raw).map_err(|e| format!("Arquivo gerado inválido: {e}"))?;
 
     fs::create_dir_all(runtime_dir)
@@ -892,7 +929,9 @@ fn create_manifest_in_dir(
     })
 }
 
-fn create_manifest_from_input(input: &CreateClientManifestInput) -> Result<ClientImportResult, String> {
+fn create_manifest_from_input(
+    input: &CreateClientManifestInput,
+) -> Result<ClientImportResult, String> {
     let runtime_dir = runtime_manifests_dir();
     let result = create_manifest_in_dir(&runtime_dir, input)?;
     let root = crate::settings::data_dir();
@@ -1004,7 +1043,11 @@ fn version_from_path(path: &Path) -> Option<String> {
         if parts.len() >= 3 {
             let nums: Vec<String> = parts
                 .iter()
-                .map(|p| p.chars().take_while(|c| c.is_ascii_digit()).collect::<String>())
+                .map(|p| {
+                    p.chars()
+                        .take_while(|c| c.is_ascii_digit())
+                        .collect::<String>()
+                })
                 .collect();
             if nums.iter().all(|n| !n.is_empty()) && nums[0].len() <= 3 {
                 return Some(format!("{}.{}.{}", nums[0], nums[1], nums[2]));
@@ -1028,7 +1071,10 @@ fn hidden(cmd: &mut Command) -> &mut Command {
 
 fn run_capture(program: &str, args: &[&str], timeout: Duration) -> Option<String> {
     let mut cmd = Command::new(program);
-    cmd.args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
+    cmd.args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
     hidden(&mut cmd);
     let mut child = cmd.spawn().ok()?;
     let start = std::time::Instant::now();
@@ -1055,7 +1101,8 @@ fn scan_processes() -> Vec<ProcessInfo> {
     return Vec::new();
     #[cfg(windows)]
     {
-        let Some(raw) = run_capture("tasklist", &["/FO", "CSV", "/NH"], Duration::from_secs(5)) else {
+        let Some(raw) = run_capture("tasklist", &["/FO", "CSV", "/NH"], Duration::from_secs(5))
+        else {
             return Vec::new();
         };
         let mut out = Vec::new();
@@ -1085,20 +1132,30 @@ fn scan_ports(pids: &[u32]) -> Vec<u16> {
         if pids.is_empty() {
             return Vec::new();
         }
-        let Some(raw) = run_capture("netstat", &["-ano", "-p", "TCP"], Duration::from_secs(5)) else {
+        let Some(raw) = run_capture("netstat", &["-ano", "-p", "TCP"], Duration::from_secs(5))
+        else {
             return Vec::new();
         };
         let mut ports = Vec::new();
         for line in raw.lines() {
             let cols: Vec<&str> = line.split_whitespace().collect();
-            if cols.len() < 5 || !cols[0].eq_ignore_ascii_case("TCP") || !cols[3].eq_ignore_ascii_case("LISTENING") {
+            if cols.len() < 5
+                || !cols[0].eq_ignore_ascii_case("TCP")
+                || !cols[3].eq_ignore_ascii_case("LISTENING")
+            {
                 continue;
             }
-            let Ok(pid) = cols[4].parse::<u32>() else { continue };
+            let Ok(pid) = cols[4].parse::<u32>() else {
+                continue;
+            };
             if !pids.contains(&pid) {
                 continue;
             }
-            if let Some(port) = cols[1].rsplit(':').next().and_then(|p| p.parse::<u16>().ok()) {
+            if let Some(port) = cols[1]
+                .rsplit(':')
+                .next()
+                .and_then(|p| p.parse::<u16>().ok())
+            {
                 if !ports.contains(&port) {
                     ports.push(port);
                 }
@@ -1126,13 +1183,17 @@ fn scan_registry(names: &[String]) -> Option<(String, Option<String>)> {
             "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall",
         ];
         for root in roots {
-            let Some(raw) = run_capture("reg", &["query", root, "/s"], Duration::from_secs(8)) else {
+            let Some(raw) = run_capture("reg", &["query", root, "/s"], Duration::from_secs(8))
+            else {
                 continue;
             };
             let mut name: Option<String> = None;
             let mut version: Option<String> = None;
             let mut install: Option<String> = None;
-            let finish = |name: &Option<String>, version: &Option<String>, install: &Option<String>| -> Option<(String, Option<String>)> {
+            let finish = |name: &Option<String>,
+                          version: &Option<String>,
+                          install: &Option<String>|
+             -> Option<(String, Option<String>)> {
                 let n = name.as_ref()?;
                 let lname = n.to_lowercase();
                 if names.iter().any(|wanted| lname == wanted.to_lowercase()) {
@@ -1167,7 +1228,12 @@ fn scan_registry(names: &[String]) -> Option<(String, Option<String>)> {
     }
 }
 
-pub fn build_status_steps(detected: bool, identified: bool, compatible: bool, configured: bool) -> Vec<String> {
+pub fn build_status_steps(
+    detected: bool,
+    identified: bool,
+    compatible: bool,
+    configured: bool,
+) -> Vec<String> {
     let mut steps = Vec::new();
     if detected {
         steps.push("Detectado".to_string());
@@ -1227,25 +1293,47 @@ fn scan_outside(loaded: &LoadedManifest, processes: &[ProcessInfo]) -> ClientInv
         None
     };
 
-    let detected = !install_paths.is_empty() || process_running || registry_hit.is_some() || !data_paths.is_empty();
+    let detected = !install_paths.is_empty()
+        || process_running
+        || registry_hit.is_some()
+        || !data_paths.is_empty();
     let install_path = install_paths
         .first()
         .map(|p| p.display().to_string())
-        .or_else(|| registry_hit.as_ref().and_then(|h| (!h.0.is_empty()).then(|| h.0.clone())));
+        .or_else(|| {
+            registry_hit
+                .as_ref()
+                .and_then(|h| (!h.0.is_empty()).then(|| h.0.clone()))
+        });
 
-    let (version, version_source) = if let Some(v) = install_paths.first().and_then(|p| version_from_path(p)) {
+    let (version, version_source) = if let Some(v) =
+        install_paths.first().and_then(|p| version_from_path(p))
+    {
         (Some(v), Some("caminho de instalação".to_string()))
-    } else if let (Some(cmd), Some(install)) = (&client.detection.version_command, install_paths.first()) {
-        let install_dir = install.parent().map(|p| p.display().to_string()).unwrap_or_default();
-        let program = cmd[0].replace("{installDir}", &install_dir).replace("{installPath}", &install.display().to_string());
-        let args: Vec<String> = cmd[1..].iter().map(|a| a.replace("{installDir}", &install_dir)).collect();
+    } else if let (Some(cmd), Some(install)) =
+        (&client.detection.version_command, install_paths.first())
+    {
+        let install_dir = install
+            .parent()
+            .map(|p| p.display().to_string())
+            .unwrap_or_default();
+        let program = cmd[0]
+            .replace("{installDir}", &install_dir)
+            .replace("{installPath}", &install.display().to_string());
+        let args: Vec<String> = cmd[1..]
+            .iter()
+            .map(|a| a.replace("{installDir}", &install_dir))
+            .collect();
         let arg_refs: Vec<&str> = args.iter().map(String::as_str).collect();
         let parsed = run_capture(&program, &arg_refs, Duration::from_secs(3))
             .and_then(|out| out.lines().next().map(|l| l.trim().to_string()))
             .filter(|v| !v.is_empty() && v.len() <= 32 && v.chars().any(|c| c.is_ascii_digit()));
         (parsed, Some("comando --version do cliente".to_string()))
     } else if let Some(h) = &registry_hit {
-        (h.1.clone().filter(|v| !v.is_empty()), Some("registro de instalação do Windows".to_string()))
+        (
+            h.1.clone().filter(|v| !v.is_empty()),
+            Some("registro de instalação do Windows".to_string()),
+        )
     } else {
         (None, None)
     };
@@ -1274,8 +1362,15 @@ fn scan_outside(loaded: &LoadedManifest, processes: &[ProcessInfo]) -> ClientInv
 pub fn scan_inventory() -> ClientInventory {
     let dir = runtime_manifests_dir();
     let (manifests, warnings) = load_manifests_from_dir(Some(&dir));
-    let processes = if cfg!(windows) { scan_processes() } else { Vec::new() };
-    let clients = manifests.iter().map(|item| scan_outside(item, &processes)).collect();
+    let processes = if cfg!(windows) {
+        scan_processes()
+    } else {
+        Vec::new()
+    };
+    let clients = manifests
+        .iter()
+        .map(|item| scan_outside(item, &processes))
+        .collect();
     ClientInventory {
         clients,
         scanned_at_ms: now_ms(),
@@ -1288,12 +1383,24 @@ fn base64(input: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::new();
     for chunk in input.chunks(3) {
-        let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
+        let b = [
+            chunk[0],
+            *chunk.get(1).unwrap_or(&0),
+            *chunk.get(2).unwrap_or(&0),
+        ];
         let n = ((b[0] as u32) << 16) | ((b[1] as u32) << 8) | b[2] as u32;
         out.push(TABLE[((n >> 18) & 63) as usize] as char);
         out.push(TABLE[((n >> 12) & 63) as usize] as char);
-        out.push(if chunk.len() > 1 { TABLE[((n >> 6) & 63) as usize] as char } else { '=' });
-        out.push(if chunk.len() > 2 { TABLE[(n & 63) as usize] as char } else { '=' });
+        out.push(if chunk.len() > 1 {
+            TABLE[((n >> 6) & 63) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            TABLE[(n & 63) as usize] as char
+        } else {
+            '='
+        });
     }
     out
 }
@@ -1306,7 +1413,9 @@ fn http_get_local(port: u16, path: &str, auth: &str) -> Result<(u16, String), St
     let req = format!(
         "GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: {auth}\r\nAccept: application/json\r\nConnection: close\r\n\r\n"
     );
-    stream.write_all(req.as_bytes()).map_err(|e| e.to_string())?;
+    stream
+        .write_all(req.as_bytes())
+        .map_err(|e| e.to_string())?;
     let mut buf = Vec::new();
     stream.read_to_end(&mut buf).map_err(|e| e.to_string())?;
     let text = String::from_utf8_lossy(&buf);
@@ -1332,7 +1441,9 @@ fn opencode_local_endpoint(item: &ClientInventoryItem) -> Result<OpenCodeLocalEn
         return Err("OpenCode não está em execução; serviço local não encontrado.".into());
     }
     let Some(port) = item.listening_ports.first().copied() else {
-        return Err("Processo do OpenCode em execução, mas nenhuma porta TCP local foi encontrada.".into());
+        return Err(
+            "Processo do OpenCode em execução, mas nenhuma porta TCP local foi encontrada.".into(),
+        );
     };
     let Some(service_file) = item
         .config_paths
@@ -1349,7 +1460,10 @@ fn opencode_local_endpoint(item: &ClientInventoryItem) -> Result<OpenCodeLocalEn
     let Some(password) = password else {
         return Err("service.json sem senha local legível.".into());
     };
-    let auth = format!("Basic {}", base64(format!("opencode:{password}").as_bytes()));
+    let auth = format!(
+        "Basic {}",
+        base64(format!("opencode:{password}").as_bytes())
+    );
     Ok(OpenCodeLocalEndpoint { port, auth })
 }
 
@@ -1373,12 +1487,21 @@ fn probe_opencode(item: &ClientInventoryItem) -> ConnectionVerification {
         Ok((200, body)) => {
             let count = serde_json::from_str::<serde_json::Value>(&body)
                 .ok()
-                .and_then(|v| v.get("data").and_then(|d| d.as_array()).map(|a| a.len() as u32));
+                .and_then(|v| {
+                    v.get("data")
+                        .and_then(|d| d.as_array())
+                        .map(|a| a.len() as u32)
+                });
             let detail = match count {
                 Some(n) => format!("API local autenticada (HTTP 200). A consulta de teste listou {n} sessão(ões) recente(s). Nenhum conteúdo foi lido."),
                 None => "API local autenticada (HTTP 200). Resposta sem lista de sessões reconhecida.".to_string(),
             };
-            ConnectionVerification { verified: true, detail, sessions_visible: count, ..base }
+            ConnectionVerification {
+                verified: true,
+                detail,
+                sessions_visible: count,
+                ..base
+            }
         }
         Ok((401, _)) | Ok((403, _)) => ConnectionVerification {
             detail: "Serviço local respondeu, mas recusou a autenticação (HTTP 401/403).".into(),
@@ -1388,13 +1511,20 @@ fn probe_opencode(item: &ClientInventoryItem) -> ConnectionVerification {
             detail: format!("Serviço local respondeu HTTP {status}; conexão não confirmada."),
             ..base
         },
-        Err(e) => ConnectionVerification { detail: format!("Falha ao consultar a API local: {e}"), ..base },
+        Err(e) => ConnectionVerification {
+            detail: format!("Falha ao consultar a API local: {e}"),
+            ..base
+        },
     }
 }
 
 pub fn verify_connection(client_id: &str) -> ConnectionVerification {
     let inventory = scan_inventory();
-    let Some(item) = inventory.clients.iter().find(|c| c.manifest.id == client_id) else {
+    let Some(item) = inventory
+        .clients
+        .iter()
+        .find(|c| c.manifest.id == client_id)
+    else {
         return ConnectionVerification {
             client_id: client_id.to_string(),
             supported: false,
@@ -1419,7 +1549,10 @@ pub fn verify_connection(client_id: &str) -> ConnectionVerification {
     }
 }
 
-fn list_opencode_sessions_for_item(item: &ClientInventoryItem, limit: u32) -> Result<OpenCodeSessionList, String> {
+fn list_opencode_sessions_for_item(
+    item: &ClientInventoryItem,
+    limit: u32,
+) -> Result<OpenCodeSessionList, String> {
     let endpoint = opencode_local_endpoint(item)?;
     let path = format!("/api/session?limit={limit}&order=desc");
     let (status, body) = http_get_local(endpoint.port, &path, &endpoint.auth)
@@ -1436,11 +1569,17 @@ fn list_opencode_sessions_for_item(item: &ClientInventoryItem, limit: u32) -> Re
 /// autenticada. Nenhum conteudo de mensagem e lido ou retornado.
 pub fn list_opencode_sessions(limit: Option<u32>) -> Result<OpenCodeSessionList, String> {
     let inventory = scan_inventory();
-    let Some(item) = inventory.clients.iter().find(|c| c.manifest.id == "opencode") else {
+    let Some(item) = inventory
+        .clients
+        .iter()
+        .find(|c| c.manifest.id == "opencode")
+    else {
         return Err("Manifesto do OpenCode não encontrado no inventário.".to_string());
     };
     if item.manifest.adapter.probe != "opencode-http-basic" {
-        return Err("Leitura de sessões não implementada para o adaptador deste cliente.".to_string());
+        return Err(
+            "Leitura de sessões não implementada para o adaptador deste cliente.".to_string(),
+        );
     }
     list_opencode_sessions_for_item(item, opencode_session_limit(limit))
 }
@@ -1516,7 +1655,9 @@ mod tests {
         let (loaded, warnings) = load_manifests_from_dir(None);
         assert!(warnings.is_empty(), "warnings: {warnings:?}");
         assert!(loaded.len() >= 2);
-        assert!(loaded.iter().all(|item| item.origin == ManifestOrigin::Embedded));
+        assert!(loaded
+            .iter()
+            .all(|item| item.origin == ManifestOrigin::Embedded));
         assert!(loaded.iter().all(|item| item.source_path.is_none()));
         for pair in loaded.windows(2) {
             assert_ne!(pair[0].manifest.id, pair[1].manifest.id);
@@ -1526,8 +1667,16 @@ mod tests {
     #[test]
     fn runtime_manifest_loader_reads_only_client_json_with_origin() {
         let dir = test_temp_dir("origin");
-        fs::write(dir.join("custom.client.json"), minimal_manifest("custom-app", "Custom App")).unwrap();
-        fs::write(dir.join("legacy.json"), minimal_manifest("legacy-app", "Legacy App")).unwrap();
+        fs::write(
+            dir.join("custom.client.json"),
+            minimal_manifest("custom-app", "Custom App"),
+        )
+        .unwrap();
+        fs::write(
+            dir.join("legacy.json"),
+            minimal_manifest("legacy-app", "Legacy App"),
+        )
+        .unwrap();
         fs::write(dir.join("notes.txt"), "nao e manifesto").unwrap();
         let (loaded, warnings) = load_manifests_from_dir(Some(&dir));
         assert!(warnings.is_empty(), "warnings: {warnings:?}");
@@ -1538,7 +1687,10 @@ mod tests {
             .expect("manifesto de tempo de execucao carregado");
         assert_eq!(custom.origin, ManifestOrigin::Runtime);
         assert_eq!(custom.origin.as_str(), "runtime");
-        assert_eq!(custom.source_path.as_deref(), Some("manifests/custom.client.json"));
+        assert_eq!(
+            custom.source_path.as_deref(),
+            Some("manifests/custom.client.json")
+        );
         assert!(loaded.iter().all(|item| item.manifest.id != "legacy-app"));
         let opencode = loaded
             .iter()
@@ -1563,7 +1715,10 @@ mod tests {
             .expect("goose presente");
         assert_eq!(goose.manifest.display_name, "Goose Runtime");
         assert_eq!(goose.origin, ManifestOrigin::Runtime);
-        assert_eq!(goose.source_path.as_deref(), Some("manifests/goose.client.json"));
+        assert_eq!(
+            goose.source_path.as_deref(),
+            Some("manifests/goose.client.json")
+        );
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -1571,7 +1726,11 @@ mod tests {
     fn invalid_runtime_manifests_are_skipped_with_warning() {
         let dir = test_temp_dir("invalid");
         fs::write(dir.join("broken.client.json"), "{ isto nao e json").unwrap();
-        fs::write(dir.join("traversal.client.json"), minimal_manifest("../evil", "Evil")).unwrap();
+        fs::write(
+            dir.join("traversal.client.json"),
+            minimal_manifest("../evil", "Evil"),
+        )
+        .unwrap();
         fs::write(
             dir.join("nodetect.client.json"),
             r#"{"manifestVersion":1,"id":"nodetect","displayName":"Sem Deteccao","detection":{}}"#,
@@ -1580,10 +1739,19 @@ mod tests {
         let (loaded, warnings) = load_manifests_from_dir(Some(&dir));
         assert_eq!(loaded.len(), EMBEDDED_MANIFESTS.len());
         assert_eq!(warnings.len(), 3, "warnings: {warnings:?}");
-        for name in ["broken.client.json", "traversal.client.json", "nodetect.client.json"] {
-            assert!(warnings.iter().any(|w| w.contains(name)), "faltou aviso de {name}: {warnings:?}");
+        for name in [
+            "broken.client.json",
+            "traversal.client.json",
+            "nodetect.client.json",
+        ] {
+            assert!(
+                warnings.iter().any(|w| w.contains(name)),
+                "faltou aviso de {name}: {warnings:?}"
+            );
         }
-        assert!(loaded.iter().all(|item| item.origin == ManifestOrigin::Embedded));
+        assert!(loaded
+            .iter()
+            .all(|item| item.origin == ManifestOrigin::Embedded));
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -1592,12 +1760,21 @@ mod tests {
         let dir = test_temp_dir("limit");
         for i in 0..(MAX_RUNTIME_MANIFESTS + 1) {
             let id = format!("m{i:02}");
-            fs::write(dir.join(format!("{id}.client.json")), minimal_manifest(&id, &format!("App {i:02}")))
-                .unwrap();
+            fs::write(
+                dir.join(format!("{id}.client.json")),
+                minimal_manifest(&id, &format!("App {i:02}")),
+            )
+            .unwrap();
         }
         let (loaded, warnings) = load_manifests_from_dir(Some(&dir));
-        assert_eq!(loaded.len(), EMBEDDED_MANIFESTS.len() + MAX_RUNTIME_MANIFESTS);
-        assert!(warnings.iter().any(|w| w.contains("Limite de 32")), "warnings: {warnings:?}");
+        assert_eq!(
+            loaded.len(),
+            EMBEDDED_MANIFESTS.len() + MAX_RUNTIME_MANIFESTS
+        );
+        assert!(
+            warnings.iter().any(|w| w.contains("Limite de 32")),
+            "warnings: {warnings:?}"
+        );
         assert!(loaded.iter().all(|item| item.manifest.id != "m32"));
         let _ = fs::remove_dir_all(&dir);
     }
@@ -1607,7 +1784,10 @@ mod tests {
         let ok = parse_manifest(&minimal_manifest("my-app_1.0", "My App")).expect("id valido");
         assert_eq!(ok.id, "my-app_1.0");
         let with_bom = format!("\u{feff}{}", minimal_manifest("bom-app", "BOM App"));
-        assert_eq!(parse_manifest(&with_bom).expect("BOM tolerado").id, "bom-app");
+        assert_eq!(
+            parse_manifest(&with_bom).expect("BOM tolerado").id,
+            "bom-app"
+        );
         let long_id = "a".repeat(65);
         for bad_id in [
             "../evil",
@@ -1621,10 +1801,12 @@ mod tests {
         ] {
             let raw = minimal_manifest(bad_id, "Invalido");
             let err = parse_manifest(&raw).expect_err("id invalido deve falhar");
-            assert!(err.to_lowercase().contains("identificador"), "id={bad_id:?} erro={err}");
+            assert!(
+                err.to_lowercase().contains("identificador"),
+                "id={bad_id:?} erro={err}"
+            );
         }
-        let sem_deteccao =
-            r#"{"manifestVersion":1,"id":"sem-deteccao","displayName":"Sem Deteccao","detection":{}}"#;
+        let sem_deteccao = r#"{"manifestVersion":1,"id":"sem-deteccao","displayName":"Sem Deteccao","detection":{}}"#;
         let err = parse_manifest(sem_deteccao).expect_err("deteccao minima obrigatoria");
         assert!(err.contains("detecção"), "erro inesperado: {err}");
     }
@@ -1634,7 +1816,11 @@ mod tests {
         let dir = test_temp_dir("import");
         let source_dir = test_temp_dir("import-src");
         let source = source_dir.join("origem.json");
-        fs::write(&source, format!("\u{feff}{}", minimal_manifest("custom-app", "Custom App"))).unwrap();
+        fs::write(
+            &source,
+            format!("\u{feff}{}", minimal_manifest("custom-app", "Custom App")),
+        )
+        .unwrap();
         let result = import_manifest_into_dir(&dir, &source).expect("importa manifesto valido");
         assert_eq!(result.id, "custom-app");
         assert_eq!(result.display_name, "Custom App");
@@ -1645,7 +1831,10 @@ mod tests {
         assert!(target.is_file());
         let content = fs::read_to_string(&target).unwrap();
         assert!(!content.starts_with('\u{feff}'));
-        assert!(content.contains("\"displayName\": \"Custom App\""), "conteudo: {content}");
+        assert!(
+            content.contains("\"displayName\": \"Custom App\""),
+            "conteudo: {content}"
+        );
         let (loaded, warnings) = load_manifests_from_dir(Some(&dir));
         assert!(warnings.is_empty(), "warnings: {warnings:?}");
         let imported = loaded
@@ -1653,7 +1842,10 @@ mod tests {
             .find(|item| item.manifest.id == "custom-app")
             .expect("manifesto importado carregado");
         assert_eq!(imported.origin, ManifestOrigin::Runtime);
-        assert_eq!(imported.source_path.as_deref(), Some("manifests/custom-app.client.json"));
+        assert_eq!(
+            imported.source_path.as_deref(),
+            Some("manifests/custom-app.client.json")
+        );
         let _ = fs::remove_dir_all(&dir);
         let _ = fs::remove_dir_all(&source_dir);
     }
@@ -1687,7 +1879,10 @@ mod tests {
         fs::write(&bad_id, minimal_manifest("../fora", "Fora")).unwrap();
         let err = import_manifest_into_dir(&dir, &bad_id).expect_err("id invalido");
         assert!(err.contains("Identificador inválido"), "erro: {err}");
-        assert!(fs::read_dir(&dir).unwrap().next().is_none(), "nada deve ser gravado em falha");
+        assert!(
+            fs::read_dir(&dir).unwrap().next().is_none(),
+            "nada deve ser gravado em falha"
+        );
         let _ = fs::remove_dir_all(&dir);
         let _ = fs::remove_dir_all(&source_dir);
     }
@@ -1716,7 +1911,11 @@ mod tests {
             .unwrap()
             .contains("Custom Two"));
 
-        fs::write(dir.join("outro-nome.client.json"), minimal_manifest("custom-app", "Outro")).unwrap();
+        fs::write(
+            dir.join("outro-nome.client.json"),
+            minimal_manifest("custom-app", "Outro"),
+        )
+        .unwrap();
         let v3 = source_dir.join("v3.json");
         fs::write(&v3, minimal_manifest("custom-app", "Custom Three")).unwrap();
         let err = import_manifest_into_dir(&dir, &v3).expect_err("colisao de id em outro arquivo");
@@ -1733,7 +1932,11 @@ mod tests {
         let source = source_dir.join("goose.json");
         fs::write(&source, minimal_manifest("goose", "Goose Importado")).unwrap();
         let result = import_manifest_into_dir(&dir, &source).expect("importa override de embutido");
-        assert!(result.warnings.iter().any(|w| w.contains("interno")), "warnings: {:?}", result.warnings);
+        assert!(
+            result.warnings.iter().any(|w| w.contains("interno")),
+            "warnings: {:?}",
+            result.warnings
+        );
         assert_eq!(result.manifest_count, EMBEDDED_MANIFESTS.len());
         let _ = fs::remove_dir_all(&dir);
         let _ = fs::remove_dir_all(&source_dir);
@@ -1758,7 +1961,10 @@ mod tests {
     fn version_is_read_from_install_path_component() {
         let p = Path::new(r"%APPDATA%\ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe");
         assert_eq!(version_from_path(p).as_deref(), Some("2.5.1"));
-        assert_eq!(version_from_path(Path::new(r"C:\Program Files\App\app.exe")), None);
+        assert_eq!(
+            version_from_path(Path::new(r"C:\Program Files\App\app.exe")),
+            None
+        );
     }
 
     #[test]
@@ -1778,7 +1984,10 @@ mod tests {
     #[test]
     fn status_steps_follow_required_order() {
         let steps = build_status_steps(true, true, true, true);
-        assert_eq!(steps, vec!["Detectado", "Identificado", "Compatível", "Configurado"]);
+        assert_eq!(
+            steps,
+            vec!["Detectado", "Identificado", "Compatível", "Configurado"]
+        );
         assert!(build_status_steps(false, true, true, true).is_empty());
     }
 
@@ -1840,7 +2049,9 @@ mod tests {
         assert!(parse_session_list_body(200, "nao e json").is_err());
         assert!(parse_session_list_body(200, r#"{"data":null}"#).is_err());
         assert!(parse_session_list_body(200, "{}").is_err());
-        assert!(parse_session_list_body(200, r#"{"data":[]}"#).unwrap().is_empty());
+        assert!(parse_session_list_body(200, r#"{"data":[]}"#)
+            .unwrap()
+            .is_empty());
         assert_eq!(opencode_session_limit(None), 20);
         assert_eq!(opencode_session_limit(Some(0)), 20);
         assert_eq!(opencode_session_limit(Some(5)), 5);
@@ -1918,7 +2129,10 @@ mod tests {
                 server_url,
             };
             let err = create_manifest_in_dir(&dir, &input).expect_err("sem deteccao deve falhar");
-            assert!(err.contains("configuração") && err.contains("URL"), "erro: {err}");
+            assert!(
+                err.contains("configuração") && err.contains("URL"),
+                "erro: {err}"
+            );
         }
         assert!(fs::read_dir(&dir).unwrap().next().is_none());
         let _ = fs::remove_dir_all(&dir);
@@ -1933,7 +2147,10 @@ mod tests {
             server_url: None,
         };
         let err = create_manifest_in_dir(&dir, &embedded).expect_err("id embutido colide");
-        assert!(err.contains("interno") && err.contains("opencode"), "erro: {err}");
+        assert!(
+            err.contains("interno") && err.contains("opencode"),
+            "erro: {err}"
+        );
         assert!(fs::read_dir(&dir).unwrap().next().is_none());
 
         fs::write(

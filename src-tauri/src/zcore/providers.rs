@@ -82,7 +82,15 @@ fn strip_bom(raw: &str) -> &str {
 }
 
 fn record_event(root: &Path, operation: &str, detail: &str) {
-    crate::diagnostics::record(root, "info", "core", "providers", operation, "success", detail);
+    crate::diagnostics::record(
+        root,
+        "info",
+        "core",
+        "providers",
+        operation,
+        "success",
+        detail,
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -139,7 +147,9 @@ pub fn validate_model_aliases(aliases: &BTreeMap<String, String>) -> Result<(), 
         let a = alias.trim();
         let t = target.trim();
         if a.is_empty() || t.is_empty() {
-            return Err("Alias de modelo inválido: alias e modelo real não podem ficar vazios.".to_string());
+            return Err(
+                "Alias de modelo inválido: alias e modelo real não podem ficar vazios.".to_string(),
+            );
         }
         if a.chars().count() > MAX_ALIAS_CHARS || t.chars().count() > MAX_ALIAS_CHARS {
             return Err("Alias de modelo excede 120 caracteres.".to_string());
@@ -168,7 +178,10 @@ fn validate_store(store: &ProviderStore) -> Result<(), String> {
         }
         validate_name(&provider.name)?;
         if !is_valid_base_url(&provider.base_url) {
-            return Err(format!("URL base inválida para o provedor \"{}\".", provider.id));
+            return Err(format!(
+                "URL base inválida para o provedor \"{}\".",
+                provider.id
+            ));
         }
         validate_model_aliases(&provider.model_aliases)?;
     }
@@ -225,9 +238,16 @@ pub fn save(root: &Path, store: &ProviderStore) -> Result<(), String> {
 
 /// Adiciona um provedor novo. A ordem padrao e a ordem de insercao (Q5):
 /// recebe `next_order` e `next_order` e incrementado.
-pub fn add_provider(root: &Path, id: &str, name: &str, base_url: &str) -> Result<ProviderStore, String> {
+pub fn add_provider(
+    root: &Path,
+    id: &str,
+    name: &str,
+    base_url: &str,
+) -> Result<ProviderStore, String> {
     if !is_valid_provider_id(id) {
-        return Err(format!("Id de provedor inválido: \"{id}\". Use a-z, 0-9, ponto, hífen ou sublinhado (até 64)."));
+        return Err(format!(
+            "Id de provedor inválido: \"{id}\". Use a-z, 0-9, ponto, hífen ou sublinhado (até 64)."
+        ));
     }
     let name = validate_name(name)?;
     let base_url = base_url.trim();
@@ -256,7 +276,11 @@ pub fn add_provider(root: &Path, id: &str, name: &str, base_url: &str) -> Result
         updated_at: iso,
     });
     save(root, &store)?;
-    record_event(root, "core-provider-added", &format!("Provedor {id} adicionado (ordem {order})."));
+    record_event(
+        root,
+        "core-provider-added",
+        &format!("Provedor {id} adicionado (ordem {order})."),
+    );
     Ok(store)
 }
 
@@ -265,11 +289,20 @@ pub fn remove_provider(root: &Path, id: &str) -> Result<ProviderStore, String> {
     let idx = require_index(&store, id)?;
     store.providers.remove(idx);
     save(root, &store)?;
-    record_event(root, "core-provider-removed", &format!("Provedor {id} removido."));
+    record_event(
+        root,
+        "core-provider-removed",
+        &format!("Provedor {id} removido."),
+    );
     Ok(store)
 }
 
-pub fn update_provider(root: &Path, id: &str, name: &str, base_url: &str) -> Result<ProviderStore, String> {
+pub fn update_provider(
+    root: &Path,
+    id: &str,
+    name: &str,
+    base_url: &str,
+) -> Result<ProviderStore, String> {
     let name = validate_name(name)?;
     let base_url = base_url.trim();
     if !is_valid_base_url(base_url) {
@@ -284,7 +317,11 @@ pub fn update_provider(root: &Path, id: &str, name: &str, base_url: &str) -> Res
     provider.updated_at_ms = ms;
     provider.updated_at = crate::settings::format_iso_utc(ms);
     save(root, &store)?;
-    record_event(root, "core-provider-updated", &format!("Provedor {id} atualizado."));
+    record_event(
+        root,
+        "core-provider-updated",
+        &format!("Provedor {id} atualizado."),
+    );
     Ok(store)
 }
 
@@ -300,7 +337,14 @@ pub fn set_enabled(root: &Path, id: &str, enabled: bool) -> Result<ProviderStore
     record_event(
         root,
         "core-provider-updated",
-        &format!("Provedor {id} {}.", if enabled { "habilitado" } else { "desabilitado" }),
+        &format!(
+            "Provedor {id} {}.",
+            if enabled {
+                "habilitado"
+            } else {
+                "desabilitado"
+            }
+        ),
     );
     Ok(store)
 }
@@ -331,7 +375,11 @@ pub fn reorder(root: &Path, id: &str, new_order: i64) -> Result<ProviderStore, S
     }
     store.providers = sorted;
     save(root, &store)?;
-    record_event(root, "core-provider-updated", &format!("Provedor {id} reordenado para a posição {}.", target + 1));
+    record_event(
+        root,
+        "core-provider-updated",
+        &format!("Provedor {id} reordenado para a posição {}.", target + 1),
+    );
     Ok(store)
 }
 
@@ -349,7 +397,9 @@ pub fn set_model_aliases(
         let a = alias.trim();
         let t = target.trim();
         if a.is_empty() || t.is_empty() {
-            return Err("Alias de modelo inválido: alias e modelo real não podem ficar vazios.".to_string());
+            return Err(
+                "Alias de modelo inválido: alias e modelo real não podem ficar vazios.".to_string(),
+            );
         }
         if normalized.insert(a.to_string(), t.to_string()).is_some() {
             return Err(format!("Alias de modelo duplicado: \"{a}\"."));
@@ -401,7 +451,11 @@ pub fn set_credential(root: &Path, id: &str, plaintext: &str) -> Result<Provider
     provider.updated_at_ms = ms;
     provider.updated_at = crate::settings::format_iso_utc(ms);
     save(root, &store)?;
-    record_event(root, "core-credential-set", &format!("Credencial do provedor {id} definida (protegida por DPAPI)."));
+    record_event(
+        root,
+        "core-credential-set",
+        &format!("Credencial do provedor {id} definida (protegida por DPAPI)."),
+    );
     Ok(store)
 }
 
@@ -413,7 +467,8 @@ pub fn get_credential(root: &Path, id: &str) -> Result<Option<String>, String> {
     let Some(blob) = store.providers[idx].credential_dpapi.as_ref() else {
         return Ok(None);
     };
-    let protected = b64_decode(blob).map_err(|_| format!("Credencial inválida para o provedor \"{id}\"."))?;
+    let protected =
+        b64_decode(blob).map_err(|_| format!("Credencial inválida para o provedor \"{id}\"."))?;
     let plain = crate::backup::dpapi_unprotect_bytes(&protected)
         .map_err(|_| format!("Falha ao decifrar a credencial do provedor \"{id}\"."))?;
     let text = String::from_utf8(plain)
@@ -430,7 +485,11 @@ pub fn clear_credential(root: &Path, id: &str) -> Result<ProviderStore, String> 
     provider.updated_at_ms = ms;
     provider.updated_at = crate::settings::format_iso_utc(ms);
     save(root, &store)?;
-    record_event(root, "core-credential-cleared", &format!("Credencial do provedor {id} removida."));
+    record_event(
+        root,
+        "core-credential-cleared",
+        &format!("Credencial do provedor {id} removida."),
+    );
     Ok(store)
 }
 
@@ -461,22 +520,34 @@ mod tests {
         assert_eq!(empty, ProviderStore::default());
         assert!(providers_file(&dir).is_file());
 
-        let store = add_provider(&dir, "p1", "Provedor 1", "https://api1.exemplo.invalid/v1").expect("add p1");
+        let store = add_provider(&dir, "p1", "Provedor 1", "https://api1.exemplo.invalid/v1")
+            .expect("add p1");
         assert_eq!(store.providers[0].order, 1);
         assert_eq!(store.next_order, 2);
-        let store = add_provider(&dir, "p2", "Provedor 2", "http://127.0.0.1:9001/v1").expect("add p2");
+        let store =
+            add_provider(&dir, "p2", "Provedor 2", "http://127.0.0.1:9001/v1").expect("add p2");
         assert_eq!(store.providers[1].order, 2);
         assert_eq!(store.next_order, 3);
 
-        let store = update_provider(&dir, "p1", "Provedor 1 Novo", "https://api1b.exemplo.invalid/v1").expect("update");
+        let store = update_provider(
+            &dir,
+            "p1",
+            "Provedor 1 Novo",
+            "https://api1b.exemplo.invalid/v1",
+        )
+        .expect("update");
         assert_eq!(store.providers[0].name, "Provedor 1 Novo");
-        assert_eq!(store.providers[0].base_url, "https://api1b.exemplo.invalid/v1");
+        assert_eq!(
+            store.providers[0].base_url,
+            "https://api1b.exemplo.invalid/v1"
+        );
 
         let store = remove_provider(&dir, "p2").expect("remove");
         assert_eq!(store.providers.len(), 1);
         assert_eq!(store.next_order, 3);
 
-        let store = add_provider(&dir, "p3", "Provedor 3", "https://api3.exemplo.invalid").expect("add p3");
+        let store =
+            add_provider(&dir, "p3", "Provedor 3", "https://api3.exemplo.invalid").expect("add p3");
         assert_eq!(store.providers[1].id, "p3");
         assert_eq!(store.providers[1].order, 3, "next_order continua monotono");
         assert_eq!(store.next_order, 4);
@@ -491,17 +562,43 @@ mod tests {
     fn adds_duplicate_id_and_invalid_inputs_are_rejected() {
         let dir = test_dir("invalid");
         add_provider(&dir, "p1", "P1", "https://a.exemplo.invalid").expect("add");
-        assert!(add_provider(&dir, "p1", "Outro", "https://b.exemplo.invalid").is_err(), "id duplicado");
-        for bad_id in ["", "Maiusculo", "com espaco", "-comeca-hifen", "a/b", &"a".repeat(65)] {
-            assert!(!is_valid_provider_id(bad_id), "id deveria ser invalido: {bad_id}");
+        assert!(
+            add_provider(&dir, "p1", "Outro", "https://b.exemplo.invalid").is_err(),
+            "id duplicado"
+        );
+        for bad_id in [
+            "",
+            "Maiusculo",
+            "com espaco",
+            "-comeca-hifen",
+            "a/b",
+            &"a".repeat(65),
+        ] {
+            assert!(
+                !is_valid_provider_id(bad_id),
+                "id deveria ser invalido: {bad_id}"
+            );
             assert!(add_provider(&dir, bad_id, "X", "https://a.exemplo.invalid").is_err());
         }
         assert!(is_valid_provider_id("groq-1.2_x"));
-        for bad_url in ["", "ftp://a.exemplo.invalid", "nao-e-url", "https://", "https://a b.invalid", "http://"] {
-            assert!(!is_valid_base_url(bad_url), "url deveria ser invalida: {bad_url}");
+        for bad_url in [
+            "",
+            "ftp://a.exemplo.invalid",
+            "nao-e-url",
+            "https://",
+            "https://a b.invalid",
+            "http://",
+        ] {
+            assert!(
+                !is_valid_base_url(bad_url),
+                "url deveria ser invalida: {bad_url}"
+            );
             assert!(add_provider(&dir, "p2", "P2", bad_url).is_err());
         }
-        assert!(add_provider(&dir, "p2", "   ", "https://ok.exemplo.invalid").is_err(), "nome vazio");
+        assert!(
+            add_provider(&dir, "p2", "   ", "https://ok.exemplo.invalid").is_err(),
+            "nome vazio"
+        );
         assert!(update_provider(&dir, "nao-existe", "N", "https://ok.exemplo.invalid").is_err());
         assert!(remove_provider(&dir, "nao-existe").is_err());
         let _ = fs::remove_dir_all(&dir);
@@ -514,26 +611,59 @@ mod tests {
         add_provider(&dir, "b", "B", "https://b.exemplo.invalid").unwrap();
         add_provider(&dir, "c", "C", "https://c.exemplo.invalid").unwrap();
         let store = load_or_create(&dir).unwrap();
-        let ids: Vec<&str> = derive_chain(&store).into_iter().map(|p| p.id.as_str()).collect();
+        let ids: Vec<&str> = derive_chain(&store)
+            .into_iter()
+            .map(|p| p.id.as_str())
+            .collect();
         assert_eq!(ids, vec!["a", "b", "c"]);
 
         let store = reorder(&dir, "c", 1).expect("reorder c para 1");
-        let ids: Vec<&str> = derive_chain(&store).into_iter().map(|p| p.id.as_str()).collect();
+        let ids: Vec<&str> = derive_chain(&store)
+            .into_iter()
+            .map(|p| p.id.as_str())
+            .collect();
         assert_eq!(ids, vec!["c", "a", "b"]);
-        let order_of = |id: &str| store.providers.iter().find(|p| p.id == id).map(|p| p.order).unwrap_or(0);
-        assert_eq!((order_of("c"), order_of("a"), order_of("b")), (1, 2, 3), "ordens renumeradas 1..=3");
+        let order_of = |id: &str| {
+            store
+                .providers
+                .iter()
+                .find(|p| p.id == id)
+                .map(|p| p.order)
+                .unwrap_or(0)
+        };
+        assert_eq!(
+            (order_of("c"), order_of("a"), order_of("b")),
+            (1, 2, 3),
+            "ordens renumeradas 1..=3"
+        );
 
         let store = reorder(&dir, "a", 99).expect("reorder para o fim");
-        let ids: Vec<&str> = derive_chain(&store).into_iter().map(|p| p.id.as_str()).collect();
+        let ids: Vec<&str> = derive_chain(&store)
+            .into_iter()
+            .map(|p| p.id.as_str())
+            .collect();
         assert_eq!(ids, vec!["c", "b", "a"]);
 
         let store = set_enabled(&dir, "c", false).expect("desabilitar c");
-        assert!(!store.providers.iter().find(|p| p.id == "c").unwrap().enabled);
-        let ids: Vec<&str> = derive_chain(&store).into_iter().map(|p| p.id.as_str()).collect();
+        assert!(
+            !store
+                .providers
+                .iter()
+                .find(|p| p.id == "c")
+                .unwrap()
+                .enabled
+        );
+        let ids: Vec<&str> = derive_chain(&store)
+            .into_iter()
+            .map(|p| p.id.as_str())
+            .collect();
         assert_eq!(ids, vec!["b", "a"], "derive_chain ignora desabilitados");
 
         let store = set_enabled(&dir, "c", true).expect("habilitar c");
-        let ids: Vec<&str> = derive_chain(&store).into_iter().map(|p| p.id.as_str()).collect();
+        let ids: Vec<&str> = derive_chain(&store)
+            .into_iter()
+            .map(|p| p.id.as_str())
+            .collect();
         assert_eq!(ids, vec!["c", "b", "a"]);
 
         // Reordenar nao muda next_order.
@@ -551,15 +681,24 @@ mod tests {
         assert!(provider.credential_dpapi.is_some());
 
         let raw = fs::read_to_string(providers_file(&dir)).unwrap();
-        assert!(!raw.contains(secret), "providers.json nao pode conter a credencial em claro");
+        assert!(
+            !raw.contains(secret),
+            "providers.json nao pode conter a credencial em claro"
+        );
 
-        assert_eq!(get_credential(&dir, "p1").expect("get"), Some(secret.to_string()));
+        assert_eq!(
+            get_credential(&dir, "p1").expect("get"),
+            Some(secret.to_string())
+        );
 
         let store = clear_credential(&dir, "p1").expect("clear");
         assert!(store.providers[0].credential_dpapi.is_none());
         assert_eq!(get_credential(&dir, "p1").expect("get apos clear"), None);
         let raw = fs::read_to_string(providers_file(&dir)).unwrap();
-        assert!(!raw.contains("credential_dpapi"), "campo omitido quando ausente");
+        assert!(
+            !raw.contains("credential_dpapi"),
+            "campo omitido quando ausente"
+        );
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -596,19 +735,34 @@ mod tests {
         let mut aliases = BTreeMap::new();
         aliases.insert(" gpt-4 ".to_string(), " nemotron-3.5 ".to_string());
         let store = set_model_aliases(&dir, "p1", &aliases).expect("salvar aliases");
-        assert_eq!(store.providers[0].model_aliases.get("gpt-4").map(String::as_str), Some("nemotron-3.5"));
+        assert_eq!(
+            store.providers[0]
+                .model_aliases
+                .get("gpt-4")
+                .map(String::as_str),
+            Some("nemotron-3.5")
+        );
         let raw = fs::read_to_string(providers_file(&dir)).unwrap();
         assert!(raw.contains("\"modelAliases\""));
         assert!(raw.contains("\"gpt-4\": \"nemotron-3.5\""));
         let reloaded = load_or_create(&dir).unwrap();
-        assert_eq!(reloaded.providers[0].model_aliases, store.providers[0].model_aliases);
+        assert_eq!(
+            reloaded.providers[0].model_aliases,
+            store.providers[0].model_aliases
+        );
 
         let mut invalid = BTreeMap::new();
         invalid.insert("   ".to_string(), "x".to_string());
-        assert!(set_model_aliases(&dir, "p1", &invalid).is_err(), "alias vazio");
+        assert!(
+            set_model_aliases(&dir, "p1", &invalid).is_err(),
+            "alias vazio"
+        );
         let mut empty_target = BTreeMap::new();
         empty_target.insert("a".to_string(), "  ".to_string());
-        assert!(set_model_aliases(&dir, "p1", &empty_target).is_err(), "modelo vazio");
+        assert!(
+            set_model_aliases(&dir, "p1", &empty_target).is_err(),
+            "modelo vazio"
+        );
         assert!(set_model_aliases(&dir, "nao-existe", &BTreeMap::new()).is_err());
 
         let cleared = set_model_aliases(&dir, "p1", &BTreeMap::new()).expect("limpar");
@@ -622,7 +776,11 @@ mod tests {
         let raw = b"{ nao e json";
         fs::write(providers_file(&dir), raw).unwrap();
         assert!(load_or_create(&dir).is_err());
-        assert_eq!(fs::read(providers_file(&dir)).unwrap(), raw, "arquivo preservado");
+        assert_eq!(
+            fs::read(providers_file(&dir)).unwrap(),
+            raw,
+            "arquivo preservado"
+        );
         let _ = fs::remove_dir_all(&dir);
     }
 }

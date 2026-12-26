@@ -110,7 +110,11 @@ const B64_TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvw
 pub(crate) fn b64_encode(input: &[u8]) -> String {
     let mut out = String::new();
     for chunk in input.chunks(3) {
-        let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
+        let b = [
+            chunk[0],
+            *chunk.get(1).unwrap_or(&0),
+            *chunk.get(2).unwrap_or(&0),
+        ];
         let n = ((b[0] as u32) << 16) | ((b[1] as u32) << 8) | b[2] as u32;
         out.push(B64_TABLE[((n >> 18) & 63) as usize] as char);
         out.push(B64_TABLE[((n >> 12) & 63) as usize] as char);
@@ -206,7 +210,13 @@ fn record_event(root: &Path, operation: &str, detail: &str) {
     crate::diagnostics::record(root, "info", "core", "auth", operation, "success", detail);
 }
 
-fn build_file_file(token: &str, created_at_ms: u64, created_at: &str, rotated_at_ms: u64, rotated_at: &str) -> Result<TokenFile, String> {
+fn build_file_file(
+    token: &str,
+    created_at_ms: u64,
+    created_at: &str,
+    rotated_at_ms: u64,
+    rotated_at: &str,
+) -> Result<TokenFile, String> {
     let protected = crate::backup::dpapi_protect_bytes(token.as_bytes())?;
     Ok(TokenFile {
         schema_version: TOKEN_SCHEMA_VERSION,
@@ -335,7 +345,10 @@ mod tests {
     }
 
     fn is_hex64(value: &str) -> bool {
-        value.len() == 64 && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        value.len() == 64
+            && value
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
     }
 
     #[test]
@@ -364,7 +377,10 @@ mod tests {
         assert!(json["created_at_ms"].as_u64().unwrap() > 0);
         assert!(json["created_at"].as_str().unwrap().ends_with('Z'));
         assert!(json["blob"].as_str().unwrap().len() > 20);
-        assert!(json.get("token").is_none(), "token em claro nao pode existir no JSON");
+        assert!(
+            json.get("token").is_none(),
+            "token em claro nao pode existir no JSON"
+        );
 
         let reloaded = load_or_create_token(&dir).expect("reler token");
         assert_eq!(reloaded.token, created.token);
@@ -403,7 +419,10 @@ mod tests {
             rotated.rotated_at_ms > first.rotated_at_ms || rotated.rotated_at != first.rotated_at,
             "rotated_at deve mudar na rotacao"
         );
-        assert!(!validate_token(&first.token, &rotated.token), "token antigo rejeitado");
+        assert!(
+            !validate_token(&first.token, &rotated.token),
+            "token antigo rejeitado"
+        );
         assert!(validate_token(&rotated.token, &rotated.token));
 
         let reloaded = load_or_create_token(&dir).expect("reler apos rotacao");
@@ -417,11 +436,16 @@ mod tests {
         let dir = test_dir("dpapi");
         let state = load_or_create_token(&dir).expect("criar token");
         let raw = fs::read_to_string(token_file(&dir)).expect("ler core.token");
-        assert!(!raw.contains(&state.token), "token em claro nao pode estar no arquivo");
+        assert!(
+            !raw.contains(&state.token),
+            "token em claro nao pode estar no arquivo"
+        );
         let json: TokenFile = serde_json::from_str(&raw).expect("json");
         let protected = b64_decode(&json.blob).expect("base64");
         assert!(
-            !protected.windows(state.token.len()).any(|w| w == state.token.as_bytes()),
+            !protected
+                .windows(state.token.len())
+                .any(|w| w == state.token.as_bytes()),
             "bytes cifrados nao podem conter o token em claro"
         );
         let plain = crate::backup::dpapi_unprotect_bytes(&protected).expect("decifrar DPAPI");

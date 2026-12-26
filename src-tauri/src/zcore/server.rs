@@ -158,7 +158,11 @@ async fn handle_request(ctx: Arc<ServerContext>, req: Request<Incoming>) -> Resp
             "warn",
             "auth-failed",
             "failure",
-            &format!("Requisição sem token válido ({} {}).", req.method(), req.uri().path()),
+            &format!(
+                "Requisição sem token válido ({} {}).",
+                req.method(),
+                req.uri().path()
+            ),
         );
         return proxy::json_error(StatusCode::UNAUTHORIZED, "unauthorized");
     }
@@ -389,8 +393,14 @@ mod tests {
             .await
             .expect("proxy");
         assert_eq!(resp.status(), 200);
-        assert_eq!(resp.text().await.unwrap(), "{\"object\":\"list\",\"data\":[]}");
-        assert_eq!(seen.lock().unwrap().as_slice(), &["GET /v1/models".to_string()]);
+        assert_eq!(
+            resp.text().await.unwrap(),
+            "{\"object\":\"list\",\"data\":[]}"
+        );
+        assert_eq!(
+            seen.lock().unwrap().as_slice(),
+            &["GET /v1/models".to_string()]
+        );
         stop_server(handle).await.expect("stop");
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -429,12 +439,7 @@ mod tests {
             let captured: Vec<(String, String)> = req
                 .headers()
                 .iter()
-                .map(|(n, v)| {
-                    (
-                        n.as_str().to_string(),
-                        v.to_str().unwrap_or("").to_string(),
-                    )
-                })
+                .map(|(n, v)| (n.as_str().to_string(), v.to_str().unwrap_or("").to_string()))
                 .collect();
             *seen_clone.lock().unwrap() = captured;
             mock_json(200, "{\"ok\":true}")
@@ -459,20 +464,24 @@ mod tests {
                 .find(|(n, _)| n.eq_ignore_ascii_case(name))
                 .map(|(_, v)| v.clone())
         };
-        assert_eq!(get("x-test").as_deref(), Some("abc"), "header custom chega ao provedor");
+        assert_eq!(
+            get("x-test").as_deref(),
+            Some("abc"),
+            "header custom chega ao provedor"
+        );
         assert_eq!(
             get("authorization").as_deref(),
             Some(format!("Bearer {PROVIDER_CREDENTIAL}").as_str()),
             "Authorization do cliente e trocado pela credencial do provedor"
         );
         assert!(
-            !captured.iter().any(|(n, _)| n.eq_ignore_ascii_case("connection")),
+            !captured
+                .iter()
+                .any(|(n, _)| n.eq_ignore_ascii_case("connection")),
             "Connection hop-by-hop nao e repassado"
         );
         assert!(
-            !captured
-                .iter()
-                .any(|(_, v)| v.contains(TOKEN)),
+            !captured.iter().any(|(_, v)| v.contains(TOKEN)),
             "token do cliente nunca chega ao provedor"
         );
         let host = get("host").unwrap_or_default();
@@ -492,7 +501,8 @@ mod tests {
         let c2 = Arc::clone(&chunk2_sent);
         let rel = Arc::clone(&release);
         let mock_addr = spawn_mock(move |_req: Request<Incoming>| {
-            let (tx, rx) = tokio::sync::mpsc::unbounded_channel::<Result<Frame<Bytes>, std::io::Error>>();
+            let (tx, rx) =
+                tokio::sync::mpsc::unbounded_channel::<Result<Frame<Bytes>, std::io::Error>>();
             let c2 = Arc::clone(&c2);
             let rel = Arc::clone(&rel);
             tokio::spawn(async move {
@@ -536,7 +546,9 @@ mod tests {
             let next = tokio::time::timeout(Duration::from_secs(5), stream.next())
                 .await
                 .expect("chunk1 nao chegou em 5s (proxy bufferizou?)");
-            let bytes = next.expect("stream terminou antes do chunk1").expect("erro no stream");
+            let bytes = next
+                .expect("stream terminou antes do chunk1")
+                .expect("erro no stream");
             acc.extend_from_slice(&bytes);
             if acc.windows(6).any(|w| w == b"chunk1") {
                 got_chunk1 = true;
@@ -575,12 +587,18 @@ mod tests {
         let upstream_closed = Arc::new(AtomicBool::new(false));
         let closed = Arc::clone(&upstream_closed);
         let mock_addr = spawn_mock(move |_req: Request<Incoming>| {
-            let (tx, rx) = tokio::sync::mpsc::unbounded_channel::<Result<Frame<Bytes>, std::io::Error>>();
+            let (tx, rx) =
+                tokio::sync::mpsc::unbounded_channel::<Result<Frame<Bytes>, std::io::Error>>();
             let closed = Arc::clone(&closed);
             tokio::spawn(async move {
                 let mut index = 0u32;
                 loop {
-                    if tx.send(Ok(Frame::data(Bytes::from(format!("data: ping-{index}\n\n"))))).is_err() {
+                    if tx
+                        .send(Ok(Frame::data(Bytes::from(format!(
+                            "data: ping-{index}\n\n"
+                        )))))
+                        .is_err()
+                    {
                         // O proxy fechou a resposta do provedor (cliente caiu).
                         closed.store(true, Ordering::SeqCst);
                         break;
@@ -662,9 +680,15 @@ mod tests {
 
         let log = std::fs::read_to_string(root.join("logs").join("diagnostics.log"))
             .expect("diagnostics.log com evento de diagnostico");
-        assert!(log.contains("provider-error"), "evento provider-error registrado");
+        assert!(
+            log.contains("provider-error"),
+            "evento provider-error registrado"
+        );
         assert!(!log.contains(TOKEN), "token nunca vai para o log");
-        assert!(!log.contains(PROVIDER_CREDENTIAL), "credencial nunca vai para o log");
+        assert!(
+            !log.contains(PROVIDER_CREDENTIAL),
+            "credencial nunca vai para o log"
+        );
         stop_server(handle).await.expect("stop");
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -681,7 +705,10 @@ mod tests {
             .await
             .expect("proxy");
         assert_eq!(resp.status(), 503);
-        assert_eq!(resp.text().await.unwrap(), "{\"error\":\"no provider configured\"}");
+        assert_eq!(
+            resp.text().await.unwrap(),
+            "{\"error\":\"no provider configured\"}"
+        );
         stop_server(handle).await.expect("stop");
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -700,7 +727,10 @@ mod tests {
             .await
             .expect("proxy");
         assert_eq!(resp.status(), 502);
-        assert_eq!(resp.text().await.unwrap(), "{\"error\":\"provider not authenticated\"}");
+        assert_eq!(
+            resp.text().await.unwrap(),
+            "{\"error\":\"provider not authenticated\"}"
+        );
         stop_server(handle).await.expect("stop");
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -716,7 +746,10 @@ mod tests {
             allow_non_loopback: true,
         };
         let result = start_server(&root, &config, store, token_state()).await;
-        assert!(result.is_err(), "servidor recusa bind nao-loopback nesta fatia");
+        assert!(
+            result.is_err(),
+            "servidor recusa bind nao-loopback nesta fatia"
+        );
         let _ = std::fs::remove_dir_all(&root);
     }
 
@@ -727,10 +760,7 @@ mod tests {
         let (base, handle) = start_with(&root, store).await;
         let result = tokio::time::timeout(
             Duration::from_secs(10),
-            client()
-                .get(format!("{base}/"))
-                .bearer_auth(TOKEN)
-                .send(),
+            client().get(format!("{base}/")).bearer_auth(TOKEN).send(),
         )
         .await;
         match result {
@@ -739,7 +769,9 @@ mod tests {
                 assert_eq!(status, 200, "HTTPS publico respondeu {status}");
             }
             other => {
-                eprintln!("[SKIPPED - network] provider_https_smoke sem rede TLS utilizavel: {other:?}");
+                eprintln!(
+                    "[SKIPPED - network] provider_https_smoke sem rede TLS utilizavel: {other:?}"
+                );
             }
         }
         stop_server(handle).await.expect("stop");
@@ -885,7 +917,10 @@ mod tests {
             .await
             .expect("proxy");
         assert_eq!(resp.status(), 400);
-        assert_eq!(resp.text().await.unwrap(), "{\"error\":\"pedido invalido\"}");
+        assert_eq!(
+            resp.text().await.unwrap(),
+            "{\"error\":\"pedido invalido\"}"
+        );
         assert_eq!(calls_a.load(Ordering::SeqCst), 1);
         assert_eq!(calls_b.load(Ordering::SeqCst), 0, "p2 NAO e chamado em 400");
         stop_server(handle).await.expect("stop");
@@ -935,7 +970,10 @@ mod tests {
             .await
             .expect("proxy");
         assert_eq!(resp.status(), 502);
-        assert_eq!(resp.text().await.unwrap(), "{\"error\":\"all providers unavailable\"}");
+        assert_eq!(
+            resp.text().await.unwrap(),
+            "{\"error\":\"all providers unavailable\"}"
+        );
         stop_server(handle).await.expect("stop");
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -965,17 +1003,26 @@ mod tests {
         let _ = resp.text().await.unwrap();
         let log = std::fs::read_to_string(root.join("logs").join("diagnostics.log"))
             .expect("diagnostics.log");
-        assert!(log.contains("core-fallback"), "evento core-fallback registrado");
+        assert!(
+            log.contains("core-fallback"),
+            "evento core-fallback registrado"
+        );
         assert!(
             log.contains("Fallback de p1 para p2") && log.contains("http-5xx"),
             "metadados from/to/reason no evento"
         );
-        assert!(log.contains("core-request-ok"), "evento core-request-ok registrado");
+        assert!(
+            log.contains("core-request-ok"),
+            "evento core-request-ok registrado"
+        );
         assert!(log.contains("provider=p2"));
         assert!(log.contains("model=meta/llama"));
         assert!(log.contains("fallbacks=1"));
         assert!(!log.contains(TOKEN), "token nunca vai para o log");
-        assert!(!log.contains("cred-p1") && !log.contains("cred-p2"), "credencial nunca vai para o log");
+        assert!(
+            !log.contains("cred-p1") && !log.contains("cred-p2"),
+            "credencial nunca vai para o log"
+        );
         stop_server(handle).await.expect("stop");
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -985,7 +1032,8 @@ mod tests {
         // p1 responde 200 SSE e fecha depois de enviar um chunk parcial; p2 nao pode ser chamado.
         let root = test_root("fbstreampartial");
         let mock_a = spawn_mock(|_req: Request<Incoming>| {
-            let (tx, rx) = tokio::sync::mpsc::unbounded_channel::<Result<Frame<Bytes>, std::io::Error>>();
+            let (tx, rx) =
+                tokio::sync::mpsc::unbounded_channel::<Result<Frame<Bytes>, std::io::Error>>();
             tokio::spawn(async move {
                 let _ = tx.send(Ok(Frame::data(Bytes::from_static(b"data: partial\n\n"))));
                 // canal fechado: a resposta termina sem [DONE]
@@ -1011,11 +1059,22 @@ mod tests {
             .send()
             .await
             .expect("proxy");
-        assert_eq!(resp.status(), 200, "p1 ja respondeu 200; nao ha fallback depois dos headers");
+        assert_eq!(
+            resp.status(),
+            200,
+            "p1 ja respondeu 200; nao ha fallback depois dos headers"
+        );
         let body = resp.text().await.expect("corpo parcial do p1");
         assert!(body.contains("data: partial"));
-        assert!(!body.contains("provider\":\"b"), "resposta do p2 nao aparece");
-        assert_eq!(calls_b.load(Ordering::SeqCst), 0, "p2 NAO e chamado depois do stream iniciado");
+        assert!(
+            !body.contains("provider\":\"b"),
+            "resposta do p2 nao aparece"
+        );
+        assert_eq!(
+            calls_b.load(Ordering::SeqCst),
+            0,
+            "p2 NAO e chamado depois do stream iniciado"
+        );
         stop_server(handle).await.expect("stop");
         let _ = std::fs::remove_dir_all(&root);
     }

@@ -5,7 +5,9 @@
 //! autorizacao e conteudo de conversas nunca sao gravados.
 
 use crate::connectivity;
-use crate::settings::{self, data_dir, exports_dir, format_iso_utc, format_stamp, logs_dir, now_ms, APP_VERSION};
+use crate::settings::{
+    self, data_dir, exports_dir, format_iso_utc, format_stamp, logs_dir, now_ms, APP_VERSION,
+};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io::Write;
@@ -142,12 +144,21 @@ fn append_log(root: &Path, entry: &LogEntry) -> Result<(), String> {
         .append(true)
         .open(&path)
         .map_err(|e| format!("Falha ao abrir o arquivo de log: {e}"))?;
-    file.write_all(line.as_bytes()).map_err(|e| format!("Falha ao gravar o log: {e}"))?;
+    file.write_all(line.as_bytes())
+        .map_err(|e| format!("Falha ao gravar o log: {e}"))?;
     Ok(())
 }
 
 /// Ponto de entrada simples para registrar um evento tecnico.
-pub fn record(root: &Path, level: &str, component: &str, category: &str, operation: &str, result: &str, detail: &str) {
+pub fn record(
+    root: &Path,
+    level: &str,
+    component: &str,
+    category: &str,
+    operation: &str,
+    result: &str,
+    detail: &str,
+) {
     record_entry(
         root,
         LogEntry {
@@ -182,7 +193,11 @@ pub fn record_entry(root: &Path, mut entry: LogEntry) {
         entry.trace_id = format!("tr-{:x}-{}", ms, std::process::id());
     }
     if entry.cause_kind.is_empty() {
-        entry.cause_kind = if entry.cause.is_some() { "hipotese".to_string() } else { "fato".to_string() };
+        entry.cause_kind = if entry.cause.is_some() {
+            "hipotese".to_string()
+        } else {
+            "fato".to_string()
+        };
     }
     if entry.detail.chars().count() > 600 {
         entry.detail = entry.detail.chars().take(600).collect();
@@ -260,7 +275,10 @@ fn hidden(cmd: &mut Command) -> &mut Command {
 
 fn run_capture(program: &str, args: &[&str]) -> Option<String> {
     let mut cmd = Command::new(program);
-    cmd.args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
+    cmd.args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
     hidden(&mut cmd);
     let output = cmd.output().ok()?;
     if !output.status.success() {
@@ -276,7 +294,9 @@ fn list_processes() -> Vec<(String, u32)> {
     }
     #[cfg(windows)]
     {
-        let Some(raw) = run_capture("tasklist", &["/FO", "CSV", "/NH"]) else { return Vec::new() };
+        let Some(raw) = run_capture("tasklist", &["/FO", "CSV", "/NH"]) else {
+            return Vec::new();
+        };
         let mut out = Vec::new();
         for line in raw.lines() {
             let line = line.trim();
@@ -372,7 +392,10 @@ fn check_storage(root: &Path, general: &settings::GeneralSettings) -> HealthChec
             "environment",
             "Pasta de dados",
             "ok",
-            format!("Pasta existente e gravável (teste real de escrita). Tamanho atual: {}.", human_bytes(info.total_bytes)),
+            format!(
+                "Pasta existente e gravável (teste real de escrita). Tamanho atual: {}.",
+                human_bytes(info.total_bytes)
+            ),
         ),
         "missing" => {
             let mut c = base_check(
@@ -391,7 +414,10 @@ fn check_storage(root: &Path, general: &settings::GeneralSettings) -> HealthChec
             "environment",
             "Pasta de dados",
             "error",
-            format!("A pasta de dados existe, mas não aceita escrita: {}", info.access_detail),
+            format!(
+                "A pasta de dados existe, mas não aceita escrita: {}",
+                info.access_detail
+            ),
         ),
     }
 }
@@ -422,7 +448,10 @@ fn check_settings_file(root: &Path) -> HealthCheck {
             "configuration",
             "Arquivo de preferências",
             "error",
-            format!("{} Valores padrão aplicados em memória.", warnings.join(" ")),
+            format!(
+                "{} Valores padrão aplicados em memória.",
+                warnings.join(" ")
+            ),
         );
         c.repair_id = Some("reset-settings".to_string());
         c.repair_label = Some("Salvar cópia do arquivo inválido e restaurar padrões".to_string());
@@ -459,7 +488,8 @@ fn check_appearance_file(root: &Path) -> HealthCheck {
             format!("{} Perfil padrão aplicado em memória.", warnings.join(" ")),
         );
         c.repair_id = Some("reset-appearance".to_string());
-        c.repair_label = Some("Salvar cópia do arquivo inválido e restaurar perfil padrão".to_string());
+        c.repair_label =
+            Some("Salvar cópia do arquivo inválido e restaurar perfil padrão".to_string());
         c
     }
 }
@@ -480,7 +510,12 @@ fn check_manifests() -> HealthCheck {
             "connectivity",
             "Aplicativos adicionados",
             "warn",
-            format!("{} aplicativo(s) carregado(s), {} com problema: {}", manifests.len(), warnings.len(), warnings.join(" ")),
+            format!(
+                "{} aplicativo(s) carregado(s), {} com problema: {}",
+                manifests.len(),
+                warnings.len(),
+                warnings.join(" ")
+            ),
         )
     }
 }
@@ -514,7 +549,11 @@ fn check_logs(root: &Path, general: &settings::GeneralSettings) -> HealthCheck {
         "diagnostics",
         "Registro de diagnóstico",
         "ok",
-        format!("Ativado no nível “{}”. Arquivo atual: {}.", general.diagnostics_level, human_bytes(bytes)),
+        format!(
+            "Ativado no nível “{}”. Arquivo atual: {}.",
+            general.diagnostics_level,
+            human_bytes(bytes)
+        ),
     )
 }
 
@@ -528,7 +567,8 @@ fn check_port() -> HealthCheck {
             "Nenhum processo escutando na porta TCP 8765 neste momento.".to_string(),
         ),
         Some(pid) => {
-            let name = process_name_for_pid(pid).unwrap_or_else(|| "processo não identificado".to_string());
+            let name = process_name_for_pid(pid)
+                .unwrap_or_else(|| "processo não identificado".to_string());
             let mut c = base_check(
                 "port-8765",
                 "environment",
@@ -555,7 +595,10 @@ fn check_processes() -> HealthCheck {
         .ok()
         .and_then(|p| p.file_name().map(|n| n.to_string_lossy().to_lowercase()))
         .unwrap_or_else(|| "zentra-control-center.exe".to_string());
-    let own_count = procs.iter().filter(|(name, _)| name.eq_ignore_ascii_case(&current_name)).count();
+    let own_count = procs
+        .iter()
+        .filter(|(name, _)| name.eq_ignore_ascii_case(&current_name))
+        .count();
     let list = procs
         .iter()
         .map(|(name, pid)| format!("{name} (PID {pid})"))
@@ -576,7 +619,10 @@ fn check_processes() -> HealthCheck {
         );
         c.cause_kind = "fato + hipotese".to_string();
         c
-    } else if procs.iter().any(|(name, _)| !name.eq_ignore_ascii_case(&current_name)) {
+    } else if procs
+        .iter()
+        .any(|(name, _)| !name.eq_ignore_ascii_case(&current_name))
+    {
         let mut c = base_check(
             "zentra-processes",
             "environment",
@@ -613,15 +659,16 @@ fn check_clients(inventory: &connectivity::ClientInventory) -> HealthCheck {
         .clients
         .iter()
         .filter(|c| c.detected)
-        .map(|c| {
-            match &c.version {
-                Some(v) => format!("{} {v}", c.manifest.display_name),
-                None => c.manifest.display_name.clone(),
-            }
+        .map(|c| match &c.version {
+            Some(v) => format!("{} {v}", c.manifest.display_name),
+            None => c.manifest.display_name.clone(),
         })
         .collect();
     let fact = if detected.is_empty() {
-        format!("{} aplicativo(s) carregado(s); nenhum aplicativo compatível detectado.", inventory.clients.len())
+        format!(
+            "{} aplicativo(s) carregado(s); nenhum aplicativo compatível detectado.",
+            inventory.clients.len()
+        )
     } else {
         format!(
             "{} aplicativo(s) carregado(s); {} aplicativo(s) detectado(s): {}.",
@@ -631,7 +678,13 @@ fn check_clients(inventory: &connectivity::ClientInventory) -> HealthCheck {
         )
     };
     if inventory.warnings.is_empty() {
-        base_check("connected-clients", "connectivity", "Aplicativos conectados", "ok", fact)
+        base_check(
+            "connected-clients",
+            "connectivity",
+            "Aplicativos conectados",
+            "ok",
+            fact,
+        )
     } else {
         base_check(
             "connected-clients",
@@ -644,7 +697,11 @@ fn check_clients(inventory: &connectivity::ClientInventory) -> HealthCheck {
 }
 
 fn check_opencode(inventory: &connectivity::ClientInventory) -> HealthCheck {
-    let Some(client) = inventory.clients.iter().find(|c| c.manifest.id == "opencode") else {
+    let Some(client) = inventory
+        .clients
+        .iter()
+        .find(|c| c.manifest.id == "opencode")
+    else {
         return base_check(
             "opencode-auth",
             "connectivity",
@@ -711,7 +768,13 @@ pub fn run_health_check_at(root: &Path) -> HealthReport {
     checks.push(timed(|| check_clients(&inventory)));
     checks.push(timed(|| check_opencode(&inventory)));
 
-    let mut summary = HealthSummary { total: checks.len() as u32, ok: 0, warn: 0, error: 0, info: 0 };
+    let mut summary = HealthSummary {
+        total: checks.len() as u32,
+        ok: 0,
+        warn: 0,
+        error: 0,
+        info: 0,
+    };
     for c in &checks {
         match c.status.as_str() {
             "ok" => summary.ok += 1,
@@ -746,8 +809,17 @@ fn preserve_invalid_file(path: &Path, prefix: &str, stamp: &str) -> Option<Strin
 pub fn repair_issue_at(root: &Path, issue_id: &str) -> Result<RepairResult, String> {
     match issue_id {
         "create-data-dir" => {
-            fs::create_dir_all(root).map_err(|e| format!("Falha ao criar a pasta de dados: {e}"))?;
-            record(root, "info", "diagnostics", "repair", "create-data-dir", "success", "Pasta de dados criada pelo usuário.");
+            fs::create_dir_all(root)
+                .map_err(|e| format!("Falha ao criar a pasta de dados: {e}"))?;
+            record(
+                root,
+                "info",
+                "diagnostics",
+                "repair",
+                "create-data-dir",
+                "success",
+                "Pasta de dados criada pelo usuário.",
+            );
             Ok(RepairResult {
                 issue_id: issue_id.to_string(),
                 applied: true,
@@ -759,7 +831,15 @@ pub fn repair_issue_at(root: &Path, issue_id: &str) -> Result<RepairResult, Stri
             let stamp = format_stamp(now_ms());
             let safety = preserve_invalid_file(&settings::settings_file(root), "settings", &stamp);
             settings::save_general_at(root, &settings::GeneralSettings::default())?;
-            record(root, "warn", "diagnostics", "repair", "reset-settings", "success", "Arquivo de preferências inválido preservado e padrões restaurados.");
+            record(
+                root,
+                "warn",
+                "diagnostics",
+                "repair",
+                "reset-settings",
+                "success",
+                "Arquivo de preferências inválido preservado e padrões restaurados.",
+            );
             Ok(RepairResult {
                 issue_id: issue_id.to_string(),
                 applied: true,
@@ -772,9 +852,18 @@ pub fn repair_issue_at(root: &Path, issue_id: &str) -> Result<RepairResult, Stri
         }
         "reset-appearance" => {
             let stamp = format_stamp(now_ms());
-            let safety = preserve_invalid_file(&settings::appearance_file(root), "appearance", &stamp);
+            let safety =
+                preserve_invalid_file(&settings::appearance_file(root), "appearance", &stamp);
             settings::save_appearance_at(root, &settings::AppearanceSettings::default())?;
-            record(root, "warn", "diagnostics", "repair", "reset-appearance", "success", "Perfil visual inválido preservado e padrão restaurado.");
+            record(
+                root,
+                "warn",
+                "diagnostics",
+                "repair",
+                "reset-appearance",
+                "success",
+                "Perfil visual inválido preservado e padrão restaurado.",
+            );
             Ok(RepairResult {
                 issue_id: issue_id.to_string(),
                 applied: true,
@@ -786,8 +875,17 @@ pub fn repair_issue_at(root: &Path, issue_id: &str) -> Result<RepairResult, Stri
             })
         }
         "create-logs-dir" => {
-            fs::create_dir_all(logs_dir(root)).map_err(|e| format!("Falha ao criar a pasta de logs: {e}"))?;
-            record(root, "info", "diagnostics", "repair", "create-logs-dir", "success", "Pasta de logs criada pelo usuário.");
+            fs::create_dir_all(logs_dir(root))
+                .map_err(|e| format!("Falha ao criar a pasta de logs: {e}"))?;
+            record(
+                root,
+                "info",
+                "diagnostics",
+                "repair",
+                "create-logs-dir",
+                "success",
+                "Pasta de logs criada pelo usuário.",
+            );
             Ok(RepairResult {
                 issue_id: issue_id.to_string(),
                 applied: true,
@@ -795,7 +893,9 @@ pub fn repair_issue_at(root: &Path, issue_id: &str) -> Result<RepairResult, Stri
                 safety_file: None,
             })
         }
-        other => Err(format!("Nenhum reparo automático foi identificado para “{other}”. Nenhum dado foi alterado.")),
+        other => Err(format!(
+            "Nenhum reparo automático foi identificado para “{other}”. Nenhum dado foi alterado."
+        )),
     }
 }
 
@@ -859,8 +959,10 @@ pub fn export_diagnostics_at(root: &Path) -> Result<ExportResult, String> {
         health,
         logs,
     };
-    let json = serde_json::to_string_pretty(&report).map_err(|e| format!("Falha ao serializar o relatório: {e}"))?;
-    fs::create_dir_all(exports_dir(root)).map_err(|e| format!("Falha ao criar a pasta de exportação: {e}"))?;
+    let json = serde_json::to_string_pretty(&report)
+        .map_err(|e| format!("Falha ao serializar o relatório: {e}"))?;
+    fs::create_dir_all(exports_dir(root))
+        .map_err(|e| format!("Falha ao criar a pasta de exportação: {e}"))?;
     let dir = exports_dir(root);
     let stamp = format_stamp(ms);
     let mut path = dir.join(format!("zentra-diagnostics-{stamp}.json"));
@@ -870,8 +972,13 @@ pub fn export_diagnostics_at(root: &Path) -> Result<ExportResult, String> {
         n += 1;
     }
     settings::atomic_write(&path, json.as_bytes())?;
-    let size_bytes = fs::metadata(&path).map(|m| m.len()).unwrap_or(json.len() as u64);
-    let file_name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let size_bytes = fs::metadata(&path)
+        .map(|m| m.len())
+        .unwrap_or(json.len() as u64);
+    let file_name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
     record(
         root,
         "info",
@@ -919,7 +1026,13 @@ pub async fn diagnostics_health() -> HealthReport {
                 "error",
                 "Falha interna ao executar a verificação de saúde.".to_string(),
             )],
-            summary: HealthSummary { total: 1, ok: 0, warn: 0, error: 1, info: 0 },
+            summary: HealthSummary {
+                total: 1,
+                ok: 0,
+                warn: 0,
+                error: 1,
+                info: 0,
+            },
         },
     }
 }
@@ -970,7 +1083,15 @@ mod tests {
     #[test]
     fn logging_is_off_by_default() {
         let root = test_root("off");
-        record(&root, "info", "test", "test", "op", "success", "nao deve gravar");
+        record(
+            &root,
+            "info",
+            "test",
+            "test",
+            "op",
+            "success",
+            "nao deve gravar",
+        );
         assert!(!log_path(&root).exists());
         let view = read_logs_at(&root, 50);
         assert!(!view.enabled);
@@ -982,8 +1103,24 @@ mod tests {
     fn logging_records_structured_entries_and_respects_level() {
         let root = test_root("on");
         enable_logging(&root, "warn");
-        record(&root, "info", "backup", "backup", "create-backup", "success", "info filtrada");
-        record(&root, "warn", "backup", "backup", "restore-backup", "failure", "falha simulada");
+        record(
+            &root,
+            "info",
+            "backup",
+            "backup",
+            "create-backup",
+            "success",
+            "info filtrada",
+        );
+        record(
+            &root,
+            "warn",
+            "backup",
+            "backup",
+            "restore-backup",
+            "failure",
+            "falha simulada",
+        );
         record_entry(
             &root,
             LogEntry {
@@ -1101,7 +1238,15 @@ mod tests {
     fn export_writes_local_report_without_network() {
         let root = test_root("export");
         enable_logging(&root, "info");
-        record(&root, "info", "test", "test", "op", "success", "evento de teste");
+        record(
+            &root,
+            "info",
+            "test",
+            "test",
+            "op",
+            "success",
+            "evento de teste",
+        );
         let exported = export_diagnostics_at(&root).unwrap();
         assert!(exported.file_name.starts_with("zentra-diagnostics-"));
         let path = PathBuf::from(&exported.path);

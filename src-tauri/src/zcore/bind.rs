@@ -17,7 +17,9 @@ pub fn resolve_bind_addr(config: &CoreConfig) -> Result<SocketAddr, String> {
         "loopback4" => IpAddr::V4(Ipv4Addr::LOCALHOST),
         "loopback6" => IpAddr::V6(Ipv6Addr::LOCALHOST),
         other => other.parse::<IpAddr>().map_err(|_| {
-            format!("bind inválido: \"{other}\". Use \"loopback4\", \"loopback6\" ou um IP literal.")
+            format!(
+                "bind inválido: \"{other}\". Use \"loopback4\", \"loopback6\" ou um IP literal."
+            )
         })?,
     };
     if !ip.is_loopback() && !config.allow_non_loopback {
