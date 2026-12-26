@@ -144,3 +144,7 @@ No security is absolute: keep the system updated and use strong passwords for ex
 
 - See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to contribute (issues, pull requests, tests).
 - See [`SECURITY.md`](SECURITY.md) for the security policy and how to report vulnerabilities through GitHub private reports.
+
+---
+
+ZENTRA Control Center • 2.1.0.0 — [GitHub](https://github.com/StudioSSQ) · [YouTube](https://www.youtube.com/@DilazgamerkDEV) · [Discord](https://discord.com/invite/dE69NBZX5V)

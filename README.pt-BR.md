@@ -144,3 +144,7 @@ Nenhuma segurança é absoluta: mantenha o sistema atualizado e use senhas forte
 
 - Veja [`CONTRIBUTING.md`](CONTRIBUTING.md) para saber como contribuir (issues, pull requests, testes).
 - Veja [`SECURITY.md`](SECURITY.md) para a política de segurança e como reportar vulnerabilidades por meio de relatórios privados do GitHub.
+
+---
+
+ZENTRA Control Center • 2.1.0.0 — [GitHub](https://github.com/StudioSSQ) · [YouTube](https://www.youtube.com/@DilazgamerkDEV) · [Discord](https://discord.com/invite/dE69NBZX5V)
