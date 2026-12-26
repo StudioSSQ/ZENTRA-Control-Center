@@ -720,7 +720,7 @@ fn config_glob_from_path(raw: &str) -> Result<String, String> {
         })
         .filter(|(_, value)| !value.is_empty())
         .collect();
-        roots.sort_by(|a, b| b.1.len().cmp(&a.1.len()));
+        roots.sort_by_key(|a| std::cmp::Reverse(a.1.len()));
         for (name, root) in roots {
             let root_lower = root.to_lowercase();
             if lower == root_lower {

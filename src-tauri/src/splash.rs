@@ -65,10 +65,10 @@ pub fn skip_splash_from(args: &[String], env_value: Option<&str>) -> bool {
     if args.iter().any(|arg| arg == "--skip-splash") {
         return true;
     }
-    match env_value.map(|value| value.trim().to_lowercase()) {
-        Some(value) if value == "1" || value == "true" || value == "yes" => true,
-        _ => false,
-    }
+    matches!(
+        env_value.map(|value| value.trim().to_lowercase()),
+        Some(value) if value == "1" || value == "true" || value == "yes"
+    )
 }
 
 pub fn skip_splash() -> bool {
@@ -95,10 +95,12 @@ pub fn ensure_preview_fixture(kind: &str) -> PathBuf {
         match kind {
             "update" => {
                 if !settings::settings_file(&dir).is_file() {
-                    let mut general = GeneralSettings::default();
-                    general.onboarding_completed = true;
-                    general.terms_accepted_version = TERMS_VERSION.to_string();
-                    general.last_seen_version = "1.9.0.0".to_string();
+                    let general = GeneralSettings {
+                        onboarding_completed: true,
+                        terms_accepted_version: TERMS_VERSION.to_string(),
+                        last_seen_version: "1.9.0.0".to_string(),
+                        ..Default::default()
+                    };
                     let _ =
                         settings::save_bundle_at(&dir, &general, &AppearanceSettings::default());
                 }
@@ -180,7 +182,7 @@ pub fn detect_startup_context_at(
 
     if parsed_ok && general.onboarding_completed {
         let previous = general.last_seen_version.trim();
-        if !previous.is_empty() && app_version_base(&previous) != app_version_base(APP_VERSION) {
+        if !previous.is_empty() && app_version_base(previous) != app_version_base(APP_VERSION) {
             StartupContext {
                 kind: "update".to_string(),
                 previous_version: Some(previous.to_string()),

@@ -282,7 +282,7 @@ fn b64_value(c: u8) -> Option<u32> {
 
 fn b64_decode(input: &str) -> Result<Vec<u8>, String> {
     let bytes: Vec<u8> = input.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
-    if bytes.len() % 4 != 0 {
+    if !bytes.len().is_multiple_of(4) {
         return Err("Conteúdo Base64 inválido (tamanho).".to_string());
     }
     let mut out = Vec::with_capacity(bytes.len() / 4 * 3);
@@ -620,6 +620,8 @@ fn name_collision_suffix(file_name: &str) -> u64 {
     }
 }
 
+type BackupPoolEntry = (std::time::SystemTime, u64, String, PathBuf, bool);
+
 /// Remove os backups mais antigos que excedem o limite de cada pool. Nunca apaga
 /// `migration-*` nem nomes em `protected_names`. Ordena por mtime, depois pelo
 /// sufixo de colisao e pelo nome (mais recente primeiro).
@@ -629,10 +631,7 @@ fn prune_old_backups(root: &Path, protected_names: &[&str]) -> Vec<String> {
         return Vec::new();
     };
     let protected: Vec<String> = protected_names.iter().map(|n| n.to_lowercase()).collect();
-    let mut pools: BTreeMap<
-        &'static str,
-        Vec<(std::time::SystemTime, u64, String, PathBuf, bool)>,
-    > = BTreeMap::new();
+    let mut pools: BTreeMap<&'static str, Vec<BackupPoolEntry>> = BTreeMap::new();
     for entry in entries.flatten() {
         let path = entry.path();
         let Ok(meta) = entry.metadata() else { continue };
@@ -1052,7 +1051,7 @@ pub fn list_backups_at(root: &Path) -> Vec<BackupListItem> {
             modified_at_ms,
         });
     }
-    out.sort_by(|a, b| b.modified_at_ms.cmp(&a.modified_at_ms));
+    out.sort_by_key(|a| std::cmp::Reverse(a.modified_at_ms));
     out
 }
 

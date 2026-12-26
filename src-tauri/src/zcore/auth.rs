@@ -145,7 +145,7 @@ fn b64_value(c: u8) -> Option<u32> {
 
 pub(crate) fn b64_decode(input: &str) -> Result<Vec<u8>, String> {
     let bytes: Vec<u8> = input.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
-    if bytes.is_empty() || bytes.len() % 4 != 0 {
+    if bytes.is_empty() || !bytes.len().is_multiple_of(4) {
         return Err("Conteúdo Base64 inválido (tamanho).".to_string());
     }
     let mut out = Vec::with_capacity(bytes.len() / 4 * 3);

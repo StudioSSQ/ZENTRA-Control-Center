@@ -756,14 +756,15 @@ fn check_opencode(inventory: &connectivity::ClientInventory) -> HealthCheck {
 pub fn run_health_check_at(root: &Path) -> HealthReport {
     let start = Instant::now();
     let (general, _) = settings::load_general_at(root);
-    let mut checks = Vec::new();
-    checks.push(timed(|| check_storage(root, &general)));
-    checks.push(timed(|| check_settings_file(root)));
-    checks.push(timed(|| check_appearance_file(root)));
-    checks.push(timed(check_manifests));
-    checks.push(timed(|| check_logs(root, &general)));
-    checks.push(timed(check_port));
-    checks.push(timed(check_processes));
+    let mut checks = vec![
+        timed(|| check_storage(root, &general)),
+        timed(|| check_settings_file(root)),
+        timed(|| check_appearance_file(root)),
+        timed(check_manifests),
+        timed(|| check_logs(root, &general)),
+        timed(check_port),
+        timed(check_processes),
+    ];
     let inventory = connectivity::scan_inventory();
     checks.push(timed(|| check_clients(&inventory)));
     checks.push(timed(|| check_opencode(&inventory)));
