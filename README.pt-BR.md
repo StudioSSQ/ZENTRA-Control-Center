@@ -122,6 +122,8 @@ Este aplicativo está disponível sob a PolyForm Noncommercial License 1.0.0. Ve
 
 Resumo: qualquer uso não-comercial é permitido, incluindo uso pessoal, estudo, pesquisa, testes, projetos de hobby e uso por organizações não-comerciais. O uso comercial exige uma licença comercial negociada separadamente com o titular.
 
+Licenciamento comercial: fale com a equipe StudioSSQ pela comunidade do [Discord](https://discord.com/invite/dE69NBZX5V).
+
 Este é um software com código-fonte disponível (source-available), não é software Open Source conforme a definição da OSI.
 
 ---
