@@ -1,0 +1,339 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.field input {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--surface-3);
+  background: var(--field);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.field input::placeholder {
+  color: var(--muted-2);
+}
+
+.field input:hover {
+  border-color: var(--surface-4);
+}
+
+.field input:focus {
+  border-color: var(--accent-2);
+  background: var(--field-focus);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.field input.inputError {
+  border-color: var(--danger-border);
+}
+
+.field input.inputError:focus {
+  box-shadow: 0 0 0 3px var(--danger-soft);
+}
+
+.error {
+  margin: 0;
+  color: var(--danger-text);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.help {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.clearButton {
+  align-self: flex-start;
+  padding: 4px 0;
+  background: none;
+  border: none;
+  color: var(--danger-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.clearButton:hover:not(:disabled) {
+  color: var(--danger-text-strong);
+}
+
+.clearButton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.aliases {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--surface-2);
+}
+
+.aliasesHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.aliasesTitle {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.addAliasButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--surface-3);
+  background: var(--panel-soft);
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.addAliasButton:hover:not(:disabled) {
+  background: var(--panel-soft-hover);
+  border-color: var(--accent-border);
+  color: var(--heading);
+}
+
+.addAliasButton:disabled {
+  opacity: 0.45;
+}
+
+.aliasList {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.aliasRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.aliasInput {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--surface-3);
+  background: var(--field);
+  color: var(--text);
+  font-size: 12.5px;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.aliasInput::placeholder {
+  color: var(--muted-2);
+}
+
+.aliasInput:focus {
+  border-color: var(--accent-2);
+  background: var(--field-focus);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.aliasArrow {
+  flex-shrink: 0;
+  color: var(--muted-2);
+}
+
+.removeAliasButton {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1px solid var(--surface-3);
+  background: var(--panel-soft);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.removeAliasButton:hover:not(:disabled) {
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+.removeAliasButton:disabled {
+  opacity: 0.4;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checkRow {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--surface-2);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.checkRow:hover {
+  border-color: var(--accent-soft-strong);
+}
+
+.checkRow input {
+  width: 15px;
+  height: 15px;
+  margin: 2px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--accent-2);
+  cursor: pointer;
+}
+
+.checkRow span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.checkRow strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.checkRow small {
+  color: var(--muted-2);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.primaryButton {
+  background: var(--accent);
+  border: 1px solid var(--accent-bright);
+  color: var(--on-accent);
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--accent-bright);
+}
+
+.primaryButton:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.secondaryButton {
+  background: var(--panel-soft);
+  border: 1px solid var(--surface-3);
+  color: var(--text-soft);
+}
+
+.secondaryButton:hover:not(:disabled) {
+  background: var(--panel-soft-hover);
+  color: var(--heading);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.45;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 560px) {
+  .footer button {
+    flex: 1;
+  }
+}

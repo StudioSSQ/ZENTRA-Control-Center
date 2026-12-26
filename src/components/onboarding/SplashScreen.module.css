@@ -1,0 +1,278 @@
+/* Tela de abertura: identidade ZENTRA, seletor de idioma e botao Iniciar. */
+
+.shell {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  background:
+    radial-gradient(820px 520px at 50% 8%, rgba(139, 92, 246, 0.12), transparent 62%),
+    radial-gradient(620px 420px at 50% 104%, rgba(109, 40, 217, 0.1), transparent 64%),
+    var(--bg);
+  color: var(--text);
+}
+
+.ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent 30%);
+}
+
+.topBar {
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  z-index: 2;
+}
+
+.langSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.langButton {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.langButton:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.langButton:disabled {
+  opacity: 0.6;
+}
+
+.langActive {
+  color: #ede9fe;
+  background: rgba(139, 92, 246, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(196, 181, 253, 0.26);
+}
+
+.center {
+  position: relative;
+  z-index: 1;
+  width: min(540px, 92vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.markWrap {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 26px;
+}
+
+.markWrap::before {
+  content: '';
+  position: absolute;
+  inset: -34px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.18), transparent 68%);
+  pointer-events: none;
+}
+
+.mark {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.35));
+}
+
+.brandName {
+  margin: 0 0 10px;
+  padding-left: 0.24em;
+  font-size: clamp(38px, 6vw, 54px);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #f6f5fb;
+}
+
+.tagline {
+  margin: 0;
+  padding-left: 0.4em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  color: #c4b5fd;
+}
+
+.divider {
+  width: 46px;
+  height: 1px;
+  margin: 30px 0 26px;
+  background: linear-gradient(90deg, transparent, rgba(196, 181, 253, 0.55), transparent);
+}
+
+.welcome {
+  margin: 0 0 12px;
+  font-size: clamp(21px, 2.8vw, 27px);
+  line-height: 1.2;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  color: #f5f4fb;
+}
+
+.lead {
+  margin: 0 0 5px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.caption {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+.actions {
+  margin-top: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.startButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 190px;
+  padding: 13px 28px;
+  border-radius: 12px;
+  border: 1px solid rgba(196, 181, 253, 0.35);
+  background: linear-gradient(180deg, #7c3aed, #6d28d9);
+  color: #f5f3ff;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  box-shadow: 0 12px 30px rgba(109, 40, 217, 0.28);
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+
+.startButton:hover:not(:disabled) {
+  background: linear-gradient(180deg, #8b5cf6, #7c3aed);
+  box-shadow: 0 14px 34px rgba(109, 40, 217, 0.36);
+  transform: translateY(-1px);
+}
+
+.startButton:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.startButton:disabled {
+  opacity: 0.72;
+  cursor: progress;
+}
+
+.spin {
+  animation: splashSpin 0.9s linear infinite;
+}
+
+@keyframes splashSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: splashSpin 0.8s linear infinite;
+  margin-right: 8px;
+}
+
+.failureBox {
+  margin-top: 28px;
+  width: min(430px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.failureBox p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #fecaca;
+  overflow-wrap: anywhere;
+}
+
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  transition: background 0.15s ease;
+}
+
+.secondaryButton:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.exitError {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: #fca5a5;
+}
+
+@media (max-width: 560px) {
+  .topBar {
+    top: 16px;
+    right: 16px;
+  }
+
+  .markWrap {
+    width: 88px;
+    height: 88px;
+    margin-bottom: 22px;
+  }
+}

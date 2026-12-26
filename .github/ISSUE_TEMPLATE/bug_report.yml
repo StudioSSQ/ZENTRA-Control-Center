@@ -1,0 +1,42 @@
+name: Relatório de bug
+description: Reporte um problema ou comportamento inesperado no ZENTRA Control Center.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Obrigado por reportar! Descreva o problema o mais claramente possível. Não inclua credenciais, chaves de API, senhas ou caminhos de pasta do seu computador.
+
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do aplicativo
+      description: Ex.: 2.1.0.0
+      placeholder: 2.1.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: sistema
+    attributes:
+      label: Sistema operacional
+      description: Ex.: Windows 11 64 bits
+      placeholder: Windows 11 64 bits
+    validations:
+      required: true
+
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição do problema
+      description: O que você esperava que acontecesse e o que aconteceu de fato.
+    validations:
+      required: true
+
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      description: Liste os passos para reproduzir o problema.
+    validations:
+      required: true

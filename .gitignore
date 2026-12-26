@@ -1,0 +1,22 @@
+# Dependências e artefatos de build
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# Caches e logs locais
+*.log
+*.tmp
+.vite/
+.DS_Store
+Thumbs.db
+
+# Dados de execução e segredos (não versionar)
+.env
+.env.*
+data/
+state/
+*.bak
+
+# Backups de edição locais
+_backups/

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="zentra-title zentra-desc">
+  <title id="zentra-title">ZENTRA</title>
+  <desc id="zentra-desc">Marca ZENTRA: estrela diagonal de quatro pontas, flechas azuis formando Z, flecha branca de alcance.</desc>
+  <g fill="none">
+    <!-- Flechas azuis formando um Z -->
+    <g fill="#1f8fff">
+      <path d="M46 62 L210 62 L200 72 L200 52 Z" />
+      <path d="M210 62 L46 194 L56 184 L56 194 Z" />
+      <path d="M46 194 L210 194 L200 184 L200 204 Z" />
+    </g>
+
+    <!-- Estrela diagonal de quatro pontas (pontos em NE, SE, SW, NW) -->
+    <g fill="#f4f4f8">
+      <path d="M180 76 L154 128 L180 180 L128 154 L76 180 L102 128 L76 76 L128 102 Z" />
+    </g>
+
+    <!-- Flecha branca central: potencia e alcance (aponta para NE) -->
+    <path fill="#ffffff" d="M128 128 L152 104 L184 76 L160 100 Z" />
+  </g>
+</svg>

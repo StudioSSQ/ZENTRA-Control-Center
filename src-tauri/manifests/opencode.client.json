@@ -1,0 +1,79 @@
+{
+  "manifestVersion": 1,
+  "id": "opencode",
+  "displayName": "OpenCode",
+  "publisher": "OpenCode",
+  "supportedOs": ["windows", "macos", "linux"],
+  "detection": {
+    "installGlobs": [
+      "{APPDATA}/ai.opencode.desktop/cli/*/opencode-cli.exe",
+      "{LOCALAPPDATA}/Programs/opencode/*.exe",
+      "{USERPROFILE}/.opencode/bin/opencode-cli.exe"
+    ],
+    "processNames": ["opencode-cli", "opencode"],
+    "configGlobs": [
+      "{USERPROFILE}/.config/opencode/opencode.json",
+      "{USERPROFILE}/.config/opencode/service.json"
+    ],
+    "dataGlobs": [
+      "{USERPROFILE}/.local/share/opencode/opencode.db",
+      "{LOCALAPPDATA}/opencode/opencode.db"
+    ],
+    "registryNames": ["OpenCode"],
+    "versionCommand": null,
+    "versionFromPath": true
+  },
+  "authMethods": [
+    "HTTP Basic local (usuário opencode + senha do serviço em service.json)",
+    "plugin oficial no servidor (planejado)"
+  ],
+  "connectionMethods": [
+    {
+      "method": "official-server-api",
+      "transport": "HTTP local autenticado em 127.0.0.1",
+      "priority": 1,
+      "status": "verificado"
+    },
+    {
+      "method": "official-plugin-sdk",
+      "transport": "plugin executado dentro do servidor OpenCode",
+      "priority": 2,
+      "status": "planejado"
+    },
+    {
+      "method": "session-database",
+      "transport": "SQLite somente leitura (opencode.db)",
+      "priority": 3,
+      "status": "disponivel-nao-implementado"
+    },
+    {
+      "method": "acp",
+      "transport": "Agent Client Protocol",
+      "priority": 4,
+      "status": "nao-avaliado"
+    }
+  ],
+  "configFormats": ["json"],
+  "capabilities": {
+    "readSessions": true,
+    "streamEvents": true,
+    "sendMessages": true,
+    "switchModel": true,
+    "exportHistory": true,
+    "restoreSessions": true
+  },
+  "limitations": [
+    "A leitura de sessões do OpenCode está implementada via API HTTP local com HTTP Basic (somente metadados: id, título, datas de criação/atualização e provedor/modelo; nenhum conteúdo de mensagens é lido ou exibido).",
+    "Acompanhar eventos em tempo real, enviar mensagens, trocar modelo, exportar histórico e restaurar sessões ainda não foram implementados no ZENTRA.",
+    "O plugin oficial do ZENTRA para OpenCode ainda não foi criado.",
+    "Integração ACP não foi validada.",
+    "A senha do serviço local é lida somente em memória e nunca é exibida nem gravada."
+  ],
+  "docs": [
+    "https://opencode.ai/v2/docs/server",
+    "https://opencode.ai/docs/build/plugins/server"
+  ],
+  "adapter": {
+    "probe": "opencode-http-basic"
+  }
+}

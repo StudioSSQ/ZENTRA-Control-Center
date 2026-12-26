@@ -1,0 +1,271 @@
+:root {
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tokens do tema escuro (padrao) e do escopo escuro forcado (telas iniciais).
+   O tema claro usa os mesmos nomes de variavel em :root[data-theme='light']. */
+:root,
+[data-theme='dark'] {
+  /* fundo e superficies */
+  --bg: #0a0a0f;
+  --panel: #16161e;
+  --panel-soft: #1b1b25;
+  --panel-soft-hover: #232331;
+  --field: #1e1e28;
+  --field-focus: #20202c;
+  --sidebar-bg: #0e0e15;
+  --control-bg: #1a1a24;
+  --control-bg-hover: #222230;
+  --control-bg-alt: #252534;
+  --toggle-off: #26242f;
+
+  /* texto */
+  --text: #e8e8f0;
+  --heading: #f4f3fa;
+  --text-strong: #f0eef8;
+  --text-soft: #d7d4e5;
+  --muted: #a7a3b8;
+  --muted-2: #7d7990;
+  --disabled: rgba(255, 255, 255, 0.42);
+
+  /* acento e estados interativos */
+  --accent: #6d28d9;
+  --accent-2: #8b5cf6;
+  --accent-hover: #6d28d9;
+  --accent-strong: #5b21b6;
+  --accent-bright: #7c3aed;
+  --accent-soft: rgba(139, 92, 246, 0.13);
+  --accent-soft-faint: rgba(139, 92, 246, 0.08);
+  --accent-soft-strong: rgba(139, 92, 246, 0.22);
+  --accent-border: rgba(139, 92, 246, 0.35);
+  --accent-border-strong: rgba(139, 92, 246, 0.55);
+  --accent-ring: rgba(196, 181, 253, 0.35);
+  --accent-glow: rgba(109, 40, 217, 0.22);
+  --accent-icon: #a78bfa;
+  --accent-text: #c4b5fd;
+  --accent-text-soft: #ddd6fe;
+  --accent-text-strong: #ede9fe;
+  --accent-contrast: #f8f7ff;
+  --on-accent: #ffffff;
+
+  /* acento derivado (familia completa, valores padrao violeta) */
+  --accent-grad-a: rgba(109, 40, 217, 0.22);
+  --accent-grad-b: rgba(109, 40, 217, 0.08);
+  --eyebrow: #a78bfa;
+  --avatar-bg: rgba(139, 92, 246, 0.13);
+  --chip-bg: rgba(139, 92, 246, 0.13);
+  --chip-text: #c4b5fd;
+  --brand-star: #f4f4f8;
+
+  /* bordas, tintas e sombras */
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.12);
+  --surface-1: rgba(255, 255, 255, 0.025);
+  --surface-2: rgba(255, 255, 255, 0.045);
+  --surface-3: rgba(255, 255, 255, 0.08);
+  --surface-4: rgba(255, 255, 255, 0.14);
+  --inset: rgba(10, 10, 15, 0.35);
+  --overlay: rgba(5, 5, 10, 0.72);
+  --overlay-soft: rgba(8, 6, 16, 0.68);
+  --shadow: rgba(0, 0, 0, 0.55);
+  --shadow-soft: rgba(0, 0, 0, 0.22);
+
+  /* estados */
+  --success: #34d399;
+  --success-text: #a7f3d0;
+  --success-text-soft: #6ee7b7;
+  --success-soft: rgba(52, 211, 153, 0.10);
+  --success-border: rgba(52, 211, 153, 0.30);
+  --warning: #fbbf24;
+  --warning-text: #fcd34d;
+  --warning-text-soft: #fde68a;
+  --warning-soft: rgba(251, 191, 36, 0.08);
+  --warning-border: rgba(251, 191, 36, 0.25);
+  --danger: #f87171;
+  --danger-text: #fca5a5;
+  --danger-text-strong: #fecaca;
+  --danger-soft: rgba(248, 113, 113, 0.10);
+  --danger-border: rgba(248, 113, 113, 0.35);
+
+  /* rolagem e selecao */
+  --scrollbar: #2d2a3d;
+  --scrollbar-hover: #3d3952;
+  --selection-bg: rgba(139, 92, 246, 0.35);
+  --selection-text: #fff;
+
+  color-scheme: dark;
+}
+
+/* Tema claro: mesmos nomes de token do tema escuro, valores proprios. */
+:root[data-theme='light'] {
+  --bg: #f4f2fa;
+  --panel: #ffffff;
+  --panel-soft: #f0edf8;
+  --panel-soft-hover: #e6e1f3;
+  --field: #f8f6fc;
+  --field-focus: #ffffff;
+  --sidebar-bg: #ece7f7;
+  --control-bg: #ffffff;
+  --control-bg-hover: #f0edf8;
+  --control-bg-alt: #eeeaf8;
+  --toggle-off: #cfc8e0;
+
+  --text: #1c1930;
+  --heading: #14121f;
+  --text-strong: #1b1830;
+  --text-soft: #3f3a58;
+  --muted: #5b5574;
+  --muted-2: #6a6485;
+  --disabled: rgba(28, 25, 48, 0.38);
+
+  --accent: #6d28d9;
+  --accent-2: #7c3aed;
+  --accent-hover: #5b21b6;
+  --accent-strong: #5b21b6;
+  --accent-bright: #6d28d9;
+  --accent-soft: rgba(109, 40, 217, 0.09);
+  --accent-soft-faint: rgba(109, 40, 217, 0.06);
+  --accent-soft-strong: rgba(109, 40, 217, 0.16);
+  --accent-border: rgba(109, 40, 217, 0.32);
+  --accent-border-strong: rgba(109, 40, 217, 0.55);
+  --accent-ring: rgba(109, 40, 217, 0.28);
+  --accent-glow: rgba(109, 40, 217, 0.10);
+  --accent-icon: #6d28d9;
+  --accent-text: #5b21b6;
+  --accent-text-soft: #4c1d95;
+  --accent-text-strong: #4c1d95;
+  --accent-contrast: #ffffff;
+  --on-accent: #ffffff;
+
+  /* acento derivado (familia completa, valores padrao violeta) */
+  --accent-grad-a: rgba(109, 40, 217, 0.10);
+  --accent-grad-b: rgba(109, 40, 217, 0.06);
+  --eyebrow: #6d28d9;
+  --avatar-bg: rgba(109, 40, 217, 0.09);
+  --chip-bg: rgba(109, 40, 217, 0.09);
+  --chip-text: #5b21b6;
+  --brand-star: #14121f;
+
+  --border: rgba(28, 25, 48, 0.12);
+  --border-strong: rgba(28, 25, 48, 0.20);
+  --surface-1: rgba(28, 25, 48, 0.035);
+  --surface-2: rgba(28, 25, 48, 0.06);
+  --surface-3: rgba(28, 25, 48, 0.09);
+  --surface-4: rgba(28, 25, 48, 0.14);
+  --inset: rgba(28, 25, 48, 0.035);
+  --overlay: rgba(20, 18, 31, 0.46);
+  --overlay-soft: rgba(20, 18, 31, 0.42);
+  --shadow: rgba(28, 25, 48, 0.25);
+  --shadow-soft: rgba(28, 25, 48, 0.10);
+
+  --success: #059669;
+  --success-text: #047857;
+  --success-text-soft: #065f46;
+  --success-soft: rgba(5, 150, 105, 0.10);
+  --success-border: rgba(5, 150, 105, 0.30);
+  --warning: #d97706;
+  --warning-text: #b45309;
+  --warning-text-soft: #92400e;
+  --warning-soft: rgba(217, 119, 6, 0.10);
+  --warning-border: rgba(217, 119, 6, 0.32);
+  --danger: #dc2626;
+  --danger-text: #b91c1c;
+  --danger-text-strong: #991b1b;
+  --danger-soft: rgba(220, 38, 38, 0.08);
+  --danger-border: rgba(220, 38, 38, 0.30);
+
+  --scrollbar: #c5bed9;
+  --scrollbar-hover: #a79fc4;
+  --selection-bg: rgba(109, 40, 217, 0.22);
+  --selection-text: #1c1930;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+code {
+  font-family: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+  background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

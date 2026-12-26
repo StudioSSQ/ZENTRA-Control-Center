@@ -1,0 +1,32 @@
+name: Solicitação de funcionalidade
+description: Sugira uma ideia ou melhoria para o ZENTRA Control Center.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Obrigado pela sugestão! Descreva a funcionalidade e por que ela seria útil. Não inclua credenciais, chaves de API, senhas ou caminhos de pasta do seu computador.
+
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição da funcionalidade
+      description: O que você gostaria que o aplicativo fizesse.
+    validations:
+      required: true
+
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema que resolve
+      description: Qual problema essa funcionalidade resolveria? (opcional)
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternativa
+    attributes:
+      label: Alternativas consideradas
+      description: Você já considerou alguma outra abordagem? (opcional)
+    validations:
+      required: false

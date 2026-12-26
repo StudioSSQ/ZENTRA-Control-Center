@@ -1,0 +1,69 @@
+{
+  "manifestVersion": 1,
+  "id": "goose",
+  "displayName": "Goose",
+  "publisher": "Block / aaif-goose",
+  "supportedOs": ["windows", "macos", "linux"],
+  "detection": {
+    "installGlobs": [
+      "{LOCALAPPDATA}/Programs/Goose/Goose.exe",
+      "{LOCALAPPDATA}/Programs/goose/Goose.exe"
+    ],
+    "processNames": ["Goose", "goose"],
+    "configGlobs": [
+      "{APPDATA}/Block/goose/config/config.yaml",
+      "{USERPROFILE}/.config/goose/config.yaml"
+    ],
+    "dataGlobs": [
+      "{APPDATA}/Block/goose/data/sessions/sessions.db",
+      "{USERPROFILE}/.local/share/goose/sessions/sessions.db"
+    ],
+    "registryNames": ["Goose"],
+    "versionCommand": ["{installDir}/resources/bin/goose.exe", "--version"],
+    "versionFromPath": false
+  },
+  "authMethods": ["configuração local do aplicativo (config.yaml)"],
+  "connectionMethods": [
+    {
+      "method": "acp-server",
+      "transport": "goose serve (ACP local ou remoto)",
+      "priority": 1,
+      "status": "disponivel-nao-validado"
+    },
+    {
+      "method": "session-database",
+      "transport": "SQLite somente leitura (sessions.db)",
+      "priority": 2,
+      "status": "disponivel-nao-implementado"
+    },
+    {
+      "method": "session-export",
+      "transport": "exportação oficial JSON/Markdown",
+      "priority": 3,
+      "status": "disponivel-nao-implementado"
+    }
+  ],
+  "configFormats": ["yaml", "json"],
+  "capabilities": {
+    "readSessions": true,
+    "streamEvents": false,
+    "sendMessages": false,
+    "switchModel": false,
+    "exportHistory": true,
+    "restoreSessions": false
+  },
+  "limitations": [
+    "Nesta etapa o ZENTRA apenas detecta o aplicativo, a versão e os caminhos de configuração e dados.",
+    "Leitura de sessões, monitoramento em tempo real e envio de continuação do Goose ainda não foram validados.",
+    "Exportação de histórico não comprova observação em tempo real.",
+    "O servidor ACP local do Goose (goose serve) não foi testado nesta etapa."
+  ],
+  "docs": [
+    "https://goose-docs.ai/docs/guides/managing-goose-sessions",
+    "https://goose-docs.ai/docs/guides/goose-cli-commands",
+    "https://goose-docs.ai/docs/guides/remote-goose-server"
+  ],
+  "adapter": {
+    "probe": "none"
+  }
+}
