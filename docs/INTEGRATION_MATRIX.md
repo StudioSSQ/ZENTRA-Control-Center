@@ -1,4 +1,4 @@
-# ZENTRA 2.1.0.0 — Integration Matrix
+# ZENTRA 2.1.1.0 — Integration Matrix
 
 **Data:** 2026-12-26  
 **Legenda de estado no ZENTRA:** Implementado e verificado • Implementado sem verificação • Planejado • Não implementado

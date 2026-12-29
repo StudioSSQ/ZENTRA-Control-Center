@@ -4,7 +4,7 @@ import type { AppearanceSettings, GeneralSettings, SettingsBundle } from '../typ
 
 function fallbackBundle(): SettingsBundle {
   return {
-    appVersion: '2.1.0.0',
+    appVersion: '2.1.1.0',
     general: {
       schemaVersion: 1,
       language: 'pt-BR',

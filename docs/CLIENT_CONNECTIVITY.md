@@ -1,4 +1,4 @@
-# ZENTRA 2.1.0.0 — Universal Client Connectivity
+# ZENTRA 2.1.1.0 — Universal Client Connectivity
 
 **Subsistema:** A + descoberta para C (Session Continuity)  
 **Código:** `src-tauri/src/connectivity.rs`, `src-tauri/manifests/*.client.json`, `src/components/ConnectedApps.tsx`  

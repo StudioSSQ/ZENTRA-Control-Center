@@ -1,7 +1,7 @@
 # Arquitetura — ZENTRA Control Center 2.0
 
 **Projeto:** ZENTRA 2.0 (ZENTRA Control Center)
-**Status:** documento de referência do código atual (protótipo 2.1.0.0 / build de teste 2.1.0-teste.1).
+**Status:** documento de referência do código atual (2.1.1.0 / build de teste 2.1.1-teste.1).
 **Sanitização:** caminhos relativos ao projeto; sem nomes de usuário, credenciais, tokens ou chaves.
 
 ---
@@ -27,8 +27,8 @@ O ZENTRA Control Center é o aplicativo de desktop local da geração ZENTRA 2.0
 
 | Identidade | Valor atual | Onde aparece |
 |---|---|---|
-| Versão pública (4 partes) | `2.1.0.0` | UI, `prototype_info`, `whatsNew.ts`, `APP_VERSION` (`2.1.0.0-teste.1` no build de teste) |
-| SemVer interno (3 partes) | `2.1.0` | `prototype_info.semver`, rodapé, `package-lock.json` |
+| Versão pública (4 partes) | `2.1.1.0` | UI, `prototype_info`, `whatsNew.ts`, `APP_VERSION` (`2.1.1.0-teste.1` no build de teste) |
+| SemVer interno (3 partes) | `2.1.1` | `prototype_info.semver`, rodapé, `package-lock.json` |
 | Build de teste | sufixo `-teste.N` | `package.json`, `src-tauri/Cargo.toml`, `tauri.conf.json`, `APP_VERSION` |
 
 Detalhes de atualização e migração estão em `docs/UPDATE_AND_MIGRATION.md`.
@@ -202,7 +202,7 @@ Detalhes de versão, contexto e migração: `docs/UPDATE_AND_MIGRATION.md`.
 - `npm run tauri -- build` — build release do Tauri; embute `dist/` no EXE.
 - Target Cargo (fora do projeto): cache local de build (fora do projeto); EXE em `release/zentra-control-center.exe`.
 - Se o build falhar por lock do EXE aberto: fechar somente o ZENTRA-alvo (registrar PID) e repetir. Não encerrar processos OpenCode.
-- Versão do EXE: `FileVersion`/`ProductVersion` vêm de `package.json`/`Cargo.toml`/`tauri.conf.json` (`2.1.0-teste.1`).
+- Versão do EXE: `FileVersion`/`ProductVersion` vêm de `package.json`/`Cargo.toml`/`tauri.conf.json` (`2.1.1`).
 - `bundle.active=false`: não há instalador (MSI/NSIS) nesta fase.
 - Testes: `cargo test` na pasta `src-tauri`; matriz manual interna (não pública nesta fase).
 

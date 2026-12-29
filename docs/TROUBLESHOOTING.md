@@ -1,4 +1,4 @@
-# Solução de problemas — ZENTRA Control Center 2.1.0.0
+# Solução de problemas — ZENTRA Control Center 2.1.1.0
 
 Este guia ajuda a resolver problemas comuns ao usar o ZENTRA Control Center.
 
@@ -47,4 +47,4 @@ Este guia ajuda a resolver problemas comuns ao usar o ZENTRA Control Center.
 
 ## Licença
 
-Este aplicativo está disponível sob a PolyForm Noncommercial License 1.0.0. Veja [`LICENSE`](../LICENSE).
+Este aplicativo está disponível sob a Apache License 2.0. Veja [`LICENSE`](../LICENSE) e [`NOTICE`](../NOTICE).

@@ -338,8 +338,8 @@ export function OnboardingFlow({
                 <strong>{tr('Termos de uso 2.0', 'Terms of Use 2.0')}</strong>
                 <p>
                   {tr(
-                    'Leia e aceite os termos licenciados em PolyForm Noncommercial 1.0.0. A recusa encerra o aplicativo.',
-                    'Read and accept the terms licensed under PolyForm Noncommercial 1.0.0. Declining closes the application.',
+                    'Leia e aceite os termos de uso sob a Apache License 2.0. A recusa encerra o aplicativo.',
+                    'Read and accept the terms of use under the Apache License 2.0. Declining closes the application.',
                   )}
                 </p>
               </div>

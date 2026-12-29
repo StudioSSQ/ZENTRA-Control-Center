@@ -1,4 +1,4 @@
-# Primeiros passos — ZENTRA Control Center 2.1.0.0
+# Primeiros passos — ZENTRA Control Center 2.1.1.0
 
 Este guia ajuda a instalar e usar o ZENTRA Control Center pela primeira vez.
 
@@ -47,11 +47,9 @@ A pasta de dados armazena preferências, backups, logs e relatórios no computad
 
 ## Licença
 
-Este aplicativo está disponível sob a PolyForm Noncommercial License 1.0.0. Veja o texto completo no arquivo [`LICENSE`](../LICENSE).
+Este aplicativo está disponível sob a Apache License 2.0. Veja o texto completo no arquivo [`LICENSE`](../LICENSE) e o aviso de copyright em [`NOTICE`](../NOTICE).
 
-Resumo: qualquer uso não-comercial é permitido, incluindo uso pessoal, estudo, pesquisa, testes, projetos de hobby e uso por organizações não-comerciais. O uso comercial exige uma licença comercial negociada separadamente com o titular.
-
-Este é um software com código-fonte disponível (source-available), não é software Open Source conforme a definição da OSI.
+Resumo: a Apache 2.0 é uma licença de código aberto (aprovada pela OSI) que permite uso comercial, uso pessoal, modificação, distribuição e criação de derivados, inclusive derivados fechados, desde que mantidos os avisos de copyright, patente e atribuição, a cópia da licença e a indicação de alterações em arquivos modificados. O software é fornecido sem garantias.
 
 ## Suporte
 

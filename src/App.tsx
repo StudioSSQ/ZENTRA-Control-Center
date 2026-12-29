@@ -39,7 +39,7 @@ import styles from './App.module.css';
 const DEFAULT_ACCENT = '#8b5cf6';
 
 // Versao exibida enquanto a camada nativa ainda nao respondeu.
-const FALLBACK_APP_VERSION = '2.1.0.0';
+const FALLBACK_APP_VERSION = '2.1.1.0';
 
 function formatClock(date = new Date()): string {
   return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -72,7 +72,7 @@ function alphaHex(hex: string, alpha: number): string {
 // Estado usado apenas na previa web (vite sem Tauri), onde a camada nativa
 // nao existe: mantem o painel acessivel como antes.
 const WEB_PREVIEW_ONBOARDING: OnboardingState = {
-  appVersion: '2.1.0.0',
+  appVersion: '2.1.1.0',
   termsVersion: '',
   termsAccepted: true,
   onboardingCompleted: true,

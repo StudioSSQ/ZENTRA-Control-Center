@@ -491,7 +491,7 @@ function UpdatesPanel({ version }: { version: string }) {
           </div>
           <div>
             <dt>{tr('Versão interna', 'Internal version')}</dt>
-            <dd className={styles.mono}>2.1.0</dd>
+            <dd className={styles.mono}>2.1.1</dd>
           </div>
           <div>
             <dt>{tr('Canal', 'Channel')}</dt>

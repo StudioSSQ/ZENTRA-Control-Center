@@ -1,4 +1,4 @@
-# Modelo de segurança — ZENTRA Control Center 2.1.0.0
+# Modelo de segurança — ZENTRA Control Center 2.1.1.0
 
 Este documento descreve como o ZENTRA Control Center protege os dados do usuário e quais são suas limitações.
 

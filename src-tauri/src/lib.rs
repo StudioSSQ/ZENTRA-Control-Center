@@ -24,8 +24,8 @@ struct PrototypeInfo {
 fn prototype_info() -> PrototypeInfo {
     PrototypeInfo {
         product: "ZENTRA Control Center",
-        version: "2.1.0.0",
-        semver: "2.1.0",
+        version: "2.1.1.0",
+        semver: "2.1.1",
         mode: "real",
         architecture: "Rust + Tauri 2",
         network: true,
@@ -694,8 +694,8 @@ mod tests {
     fn prototype_info_keeps_public_identity_and_offline_mode() {
         let info = prototype_info();
         assert_eq!(info.product, "ZENTRA Control Center");
-        assert_eq!(info.version, "2.1.0.0");
-        assert_eq!(info.semver, "2.1.0");
+        assert_eq!(info.version, "2.1.1.0");
+        assert_eq!(info.semver, "2.1.1");
         assert_eq!(info.mode, "real");
         assert_eq!(info.architecture, "Rust + Tauri 2");
         assert!(info.network);

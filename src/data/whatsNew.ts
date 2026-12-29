@@ -6,8 +6,22 @@ export interface WhatsNewEntry {
 }
 
 // Historico de novidades exibido no passo de What's New da migracao e em
-// Configuracoes > Sobre. A primeira entrada e a versao atual (2.1.0.0).
+// Configuracoes > Sobre. A primeira entrada e a versao atual (2.1.1.0).
 export const WHATS_NEW_HISTORY: WhatsNewEntry[] = [
+  {
+    version: '2.1.1.0',
+    date: '2026-12-29',
+    changesPt: [
+      'Licença alterada para Apache License 2.0 — uso comercial permitido (antes restrito a uso não-comercial).',
+      'Termos de uso atualizados; novo aceite obrigatório na próxima abertura.',
+      'Sem mudanças funcionais nesta versão.',
+    ],
+    changesEn: [
+      'License changed to Apache License 2.0 — commercial use permitted (previously restricted to noncommercial use).',
+      'Terms of use updated; new acceptance required on next launch.',
+      'No functional changes in this release.',
+    ],
+  },
   {
     version: '2.1.0.0',
     date: '2026-12-24',

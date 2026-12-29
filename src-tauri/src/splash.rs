@@ -1511,13 +1511,13 @@ mod tests {
     #[test]
     fn gate_novidades_compara_base_numerica_antes_do_sufixo() {
         // Extracao da base numerica (4 componentes antes do primeiro "-").
-        assert_eq!(app_version_base("2.1.0.0-teste.1"), "2.1.0.0");
-        assert_eq!(app_version_base("2.1.0.0"), "2.1.0.0");
+        assert_eq!(app_version_base("2.1.1.0-teste.1"), "2.1.1.0");
+        assert_eq!(app_version_base("2.1.1.0"), "2.1.1.0");
         assert_eq!(app_version_base("2.0.0.0"), "2.0.0.0");
 
-        // Mesmo fundo numerico (2.1.0.0) com sufixo diferente nao dispara novidades.
+        // Mesmo fundo numerico (2.1.1.0) com sufixo diferente nao dispara novidades.
         assert_eq!(
-            app_version_base("2.1.0.0"),
+            app_version_base("2.1.1.0"),
             app_version_base(APP_VERSION),
             "nao deve disparar novidades quando o fundo numerico e igual"
         );

@@ -1,24 +1,25 @@
-# Termos de Utilização — ZENTRA Control Center 2.1.0.0
+# Termos de Utilização — ZENTRA Control Center 2.1.1.0
 
-**Versão dos termos:** 2.1-2026-12-24  
-**Última atualização:** 2026-12-24  
-**Titular e mantenedor:** StudioSSQ  
-**Licença:** PolyForm Noncommercial 1.0.0 (texto integral em `LICENSE`)
+**Versão dos termos:** 2.2-2026-12-29
+**Última atualização:** 2026-12-29
+**Titular e mantenedor:** StudioSSQ
+**Licença:** Apache License 2.0 (texto integral em `LICENSE`)
 
 ## 1. Objeto
 
-O ZENTRA Control Center 2.1.0.0 é uma aplicação desktop local para gerenciar, diagnosticar e conectar serviços e aplicativos de inteligência artificial no computador do usuário. O aplicativo roda localmente (127.0.0.1) e não envia dados de uso automaticamente para servidores externos.
+O ZENTRA Control Center 2.1.1.0 é uma aplicação desktop local para gerenciar, diagnosticar e conectar serviços e aplicativos de inteligência artificial no computador do usuário. O aplicativo roda localmente (127.0.0.1) e não envia dados de uso automaticamente para servidores externos.
 
-## 2. Licença PolyForm Noncommercial 1.0.0
+## 2. Licença Apache 2.0
 
-O ZENTRA Control Center é disponibilizado sob a **PolyForm Noncommercial License, versão 1.0.0**, conforme o texto integral no arquivo `LICENSE` que acompanha esta distribuição.
+O ZENTRA Control Center é disponibilizado sob a **Apache License, versão 2.0**, conforme o texto integral no arquivo `LICENSE` que acompanha esta distribuição. O aviso de copyright do projeto está no arquivo `NOTICE`.
 
-Resumo dos direitos e limites:
+Resumo dos direitos e condições (o texto oficial da licença prevalece):
 
-- **Uso não-comercial é livre:** qualquer finalidade não-comercial é uma finalidade permitida, incluindo uso pessoal, estudo, pesquisa, testes, projetos de hobby e uso por organizações não-comerciais (educacionais, de pesquisa, de saúde, ambientais, governamentais).
-- **Uso comercial exige licença separada:** o uso comercial requer uma licença comercial negociada separadamente com o titular.
-- **Distribuição:** é permitido distribuir cópias do software, desde que o destinatário também receba estes termos (ou o URL para eles) e os avisos obrigatórios (`Required Notice`).
-- **Não sublicenciamento:** não é permitido transferir ou sublicenciar as licenças concedidas.
+- **Uso permitido:** uso comercial, uso pessoal, modificação, distribuição e criação de trabalhos derivados, inclusive derivados fechados, são permitidos conforme a Apache 2.0.
+- **Atribuição e avisos:** é necessário manter os avisos de copyright, patente, marca e atribuição; incluir uma cópia da licença; e indicar claramente, em arquivos modificados, que eles foram alterados.
+- **Arquivo NOTICE:** se a distribuição incluir um arquivo `NOTICE`, os avisos de atribuição desse arquivo devem ser incluídos nas distribuições derivadas.
+- **Marcas:** a licença não concede permissão para usar nomes comerciais, marcas registradas, marcas de serviço ou nomes de produtos do titular, exceto para uso razoável e habitual ao descrever a origem do trabalho e reproduzir o conteúdo do arquivo `NOTICE`.
+- **Sem garantia:** o software é fornecido no estado em que se encontra, sem garantias expressas ou implícitas, conforme a cláusula de isenção da Apache 2.0.
 
 ## 3. Atribuição e modificações
 
@@ -50,4 +51,4 @@ Estes termos podem ser atualizados a cada versão. A versão e a data aparecem n
 
 ## 10. Documento oficial
 
-A versão oficial destes termos é este documento, mantido dentro do próprio ZENTRA Control Center 2.1.0.0. Não há dependência de licenças ou links da versão 1.x.
+A versão oficial destes termos é este documento, mantido dentro do próprio ZENTRA Control Center 2.1.1.0. Não há dependência de licenças ou links da versão 1.x.

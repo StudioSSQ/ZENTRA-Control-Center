@@ -1,4 +1,4 @@
-# ZENTRA 2.1.0.0 — Session Continuity
+# ZENTRA 2.1.1.0 — Session Continuity
 
 **Subsistema:** C  
 **Data:** 2026-12-26  

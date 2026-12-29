@@ -24,4 +24,4 @@ Obrigado pelo interesse em contribuir com o ZENTRA Control Center. Abaixo estão
 
 ## Licença
 
-Ao contribuir, você concorda que suas contribuições estarão sob a PolyForm Noncommercial License 1.0.0 (uso não-comercial livre; uso comercial exige licença separada).
+Ao contribuir, você concorda que suas contribuições estarão sob a Apache License 2.0 (uso comercial, modificação, distribuição e derivados permitidos, com preservação dos avisos de copyright e indicação de alterações).

@@ -49,7 +49,7 @@ Estrutura: objeto `GeneralSettings` serializado em `camelCase` (JSON formatado c
 | `diagnosticsEnabled` | booleano | `false` | Liga o log estruturado em `logs/diagnostics.log`; desligado por padrão |
 | `diagnosticsLevel` | texto | `"info"` | `"error"`, `"warn"`, `"info"`, `"debug"` |
 | `onboardingCompleted` | booleano | `false` | `true` após concluir o onboarding |
-| `termsAcceptedVersion` | texto | `""` | Versão dos termos aceite; versão atual: `2.0-2026-12-19b` (`TERMS_VERSION`) |
+| `termsAcceptedVersion` | texto | `""` | Versão dos termos aceite; versão atual: `2.2-2026-12-29` (`TERMS_VERSION`) |
 | `lastSeenVersion` | texto | `""` | Última versão em que as novidades foram vistas/dispensadas (gate de novidades e detecção de atualização) |
 | `migrationBackupCompleted` | booleano | `false` | Marca de que o backup da migração 1.x → 2.0 foi concluído e conferido |
 | `whatsNewDisabled` | booleano | `false` | `true` = não mostrar novidades automaticamente nas próximas versões |

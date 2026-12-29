@@ -11,13 +11,13 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-pub const APP_VERSION: &str = "2.1.0.0";
+pub const APP_VERSION: &str = "2.1.1.0";
 /// Versao interna dos termos de utilizacao. Mudar este valor forca novo aceite.
-pub const TERMS_VERSION: &str = "2.1-2026-12-24";
+pub const TERMS_VERSION: &str = "2.2-2026-12-29";
 pub const SETTINGS_SCHEMA_VERSION: u32 = 1;
 
 /// Extrai a base numerica da versao publica (4 componentes antes do primeiro "-").
-/// Ex.: "2.1.0.0-teste.1" -> "2.1.0.0"; "2.1.0.0" -> "2.1.0.0".
+/// Ex.: "2.1.1.0-teste.1" -> "2.1.1.0"; "2.1.1.0" -> "2.1.1.0".
 pub fn app_version_base(version: &str) -> String {
     version
         .split('-')
@@ -884,7 +884,7 @@ pub fn load_legal_document(doc_id: &str, language: Option<&str>) -> Result<Legal
     Ok(LegalDocument {
         id: id.to_string(),
         title: title.to_string(),
-        updated_at: "2026-12-24".to_string(),
+        updated_at: "2026-12-29".to_string(),
         content: content.to_string(),
     })
 }
@@ -1041,8 +1041,8 @@ mod tests {
         }
         let pt = load_legal_document("terms", Some("pt-BR")).expect("terms pt");
         let en = load_legal_document("terms", Some("en")).expect("terms en");
-        assert!(pt.content.contains("PolyForm"));
-        assert!(en.content.contains("PolyForm"));
+        assert!(pt.content.contains("Apache"));
+        assert!(en.content.contains("Apache"));
         assert_ne!(pt.title, en.title);
         assert!(load_legal_document("outro", None).is_err());
     }

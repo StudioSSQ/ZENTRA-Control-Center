@@ -1,4 +1,4 @@
-# Política de privacidade — ZENTRA Control Center 2.1.0.0
+# Política de privacidade — ZENTRA Control Center 2.1.1.0
 
 **Última atualização:** 2026-12-19
 

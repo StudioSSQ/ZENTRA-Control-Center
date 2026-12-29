@@ -6,7 +6,7 @@ Centro de controle local para provedores de IA, roteamento de requisições e in
 
 [![CI](https://github.com/StudioSSQ/ZENTRA-Control-Center/actions/workflows/ci.yml/badge.svg)](https://github.com/StudioSSQ/ZENTRA-Control-Center/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/StudioSSQ/ZENTRA-Control-Center)](https://github.com/StudioSSQ/ZENTRA-Control-Center/releases/latest)
-[![Licença](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
+[![Licença](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 ![Plataforma](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-blue)
 
 Versão em inglês: [README.md](README.md)
@@ -17,7 +17,7 @@ Versão em inglês: [README.md](README.md)
 
 O ZENTRA Control Center é um aplicativo desktop local para gerenciar, diagnosticar e conectar serviços e aplicativos de inteligência artificial no computador do usuário. Ele roda inteiramente no próprio computador (endereço local 127.0.0.1) e não envia dados de uso automaticamente para servidores externos.
 
-Esta é a primeira versão estável da geração ZENTRA 2.1.0.0. Foi reconstruída do zero com interface React e núcleo em Rust (Tauri), sem dependência de código da versão anterior (ZENTRA Manager API 1.x).
+Esta é a versão 2.1.1.0 do ZENTRA Control Center, da geração ZENTRA 2.1. Foi reconstruída do zero com interface React e núcleo em Rust (Tauri), sem dependência de código da versão anterior (ZENTRA Manager API 1.x).
 
 O aplicativo se concentra no que realmente faz: gerenciar provedores de IA, roteamento de requisições, integrações com aplicativos conectados e o Core local.
 
@@ -32,7 +32,7 @@ O aplicativo se concentra no que realmente faz: gerenciar provedores de IA, rote
 - Configurações: geral, aparência, dados e backups, provedores, aplicativos conectados, roteamento, diagnóstico, atualizações e sobre.
 - Backups seletivos com verificação de integridade e restauração com cópia de segurança anterior.
 - Tela de abertura com a marca do ZENTRA.
-- Licença: PolyForm Noncommercial 1.0.0 (uso não-comercial livre; uso comercial exige licença separada negociada com o titular).
+- Licença: Apache License 2.0 (código aberto; uso comercial, modificação, distribuição e derivados fechados permitidos, desde que mantidos os avisos de copyright, a cópia da licença e o aviso de alterações).
 
 ---
 
@@ -99,13 +99,13 @@ A documentação completa está na pasta [`docs/`](docs/):
 - [`docs/CORE_DESIGN.md`](docs/CORE_DESIGN.md) — Projeto do núcleo
 - [`docs/UPDATE_AND_MIGRATION.md`](docs/UPDATE_AND_MIGRATION.md) — Atualização e migração
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Arquitetura
-- [`docs/legal/LICENSES.md`](docs/legal/LICENSES.md) — Licenças de componentes de terceiros
+- [`docs/legal/LICENSES.md`](docs/legal/LICENSES.md) — Licença e licenças de componentes de terceiros
 
 ---
 
 ## Download e execução
 
-O ZENTRA Control Center é distribuído como executável portátil do Windows (`.exe`). Baixe `ZENTRA-Control-Center-2.1.0.0.exe` na [última release](https://github.com/StudioSSQ/ZENTRA-Control-Center/releases/latest), confira o SHA-256 com o arquivo `SHA256SUMS.txt` e execute. Não é necessário instalar — o aplicativo roda direto do arquivo baixado.
+O ZENTRA Control Center é distribuído como executável portátil do Windows (`.exe`). Baixe `ZENTRA-Control-Center-2.1.1.0.exe` na [última release](https://github.com/StudioSSQ/ZENTRA-Control-Center/releases/latest), confira o SHA-256 com o arquivo `SHA256SUMS.txt` e execute. Não é necessário instalar — o aplicativo roda direto do arquivo baixado.
 
 > **Nota:** esta versão do Windows não é assinada digitalmente. O Windows SmartScreen ou o Smart App Control podem exibir um aviso ou bloquear a execução. Confira o checksum SHA-256 e baixe somente pela release oficial do GitHub.
 
@@ -127,13 +127,9 @@ O executável de produção é gerado na pasta de release do Tauri.
 
 ## Licença
 
-Este aplicativo está disponível sob a PolyForm Noncommercial License 1.0.0. Veja o texto completo no arquivo [`LICENSE`](LICENSE).
+Este aplicativo está disponível sob a Apache License 2.0. Veja o texto completo no arquivo [`LICENSE`](LICENSE) e o aviso de copyright no arquivo [`NOTICE`](NOTICE).
 
-Resumo: qualquer uso não-comercial é permitido, incluindo uso pessoal, estudo, pesquisa, testes, projetos de hobby e uso por organizações não-comerciais. O uso comercial exige uma licença comercial negociada separadamente com o titular.
-
-Licenciamento comercial: fale com a equipe StudioSSQ pela comunidade do [Discord](https://discord.com/invite/dE69NBZX5V).
-
-Este é um software com código-fonte disponível (source-available), não é software Open Source conforme a definição da OSI.
+A Apache 2.0 é uma licença de código aberto (aprovada pela OSI). Ela permite uso comercial, modificação, distribuição e criação de trabalhos derivados, inclusive derivados fechados, desde que sejam mantidos os avisos de copyright, patente, marca e atribuição, incluída uma cópia da licença e indicadas claramente as alterações em arquivos modificados. Se houver arquivo `NOTICE`, seus avisos de atribuição devem ser incluídos. O software é fornecido no estado em que se encontra, sem garantias.
 
 ---
 
@@ -158,4 +154,4 @@ Nenhuma segurança é absoluta: mantenha o sistema atualizado e use senhas forte
 
 ---
 
-ZENTRA Control Center • 2.1.0.0 — [GitHub](https://github.com/StudioSSQ) · [YouTube](https://www.youtube.com/@DilazgamerkDEV) · [Discord](https://discord.com/invite/dE69NBZX5V)
+ZENTRA Control Center • 2.1.1.0 — [GitHub](https://github.com/StudioSSQ) · [YouTube](https://www.youtube.com/@DilazgamerkDEV) · [Discord](https://discord.com/invite/dE69NBZX5V)

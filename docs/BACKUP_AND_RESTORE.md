@@ -44,7 +44,7 @@ Arquivo JSON UTF-8. Estrutura:
   "encryption": { "method": "dpapi" },
   "createdAt": "2026-12-22T20:00:00Z",
   "createdAtMs": 1797969600000,
-  "appVersion": "2.1.0.0-teste.1",
+  "appVersion": "2.1.1.0",
   "containsCredentials": false,
   "manifest": {
     "files": [{ "path": "settings.json", "size": 333 }],

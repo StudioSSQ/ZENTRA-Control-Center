@@ -10,14 +10,14 @@
 
 | Identidade | Formato | Valor atual | Onde é usada |
 |---|---|---|---|
-| Versão pública | 4 partes (`MAJOR.MINOR.PATCH.BUILD`) | `2.1.0.0` | UI, `prototype_info.version`, `whatsNew.ts`, rodapé |
-| SemVer interno | 3 partes | `2.1.0` | `prototype_info.semver`, texto de Configurações > Sobre |
-| Build de teste | base + `-teste.N` | `2.1.0-teste.1` | `package.json`, `src-tauri/Cargo.toml`, `tauri.conf.json`, `APP_VERSION` (`settings.rs`), janela |
+| Versão pública | 4 partes (`MAJOR.MINOR.PATCH.BUILD`) | `2.1.1.0` | UI, `prototype_info.version`, `whatsNew.ts`, rodapé |
+| SemVer interno | 3 partes | `2.1.1` | `prototype_info.semver`, texto de Configurações > Sobre |
+| Build de teste | base + `-teste.N` | `2.1.1-teste.1` | `package.json`, `src-tauri/Cargo.toml`, `tauri.conf.json`, `APP_VERSION` (`settings.rs`), janela |
 
-- `app_version_base(version)` extrai a base numérica antes do primeiro `-`: `2.1.0.0-teste.1` → `2.1.0.0`.
-- `lib.rs` mantém `version: "2.1.0.0-teste.1"` e `semver: "2.1.0"` (teste `prototype_info_keeps_public_identity_and_offline_mode`).
-- `src/data/whatsNew.ts` guarda apenas versões públicas de base (`2.1.0.0`, `2.0.0.0`, `1.0.1.10`, `1.0.1.0`). **Build de teste não recebe entrada própria de novidades**: o gate compara a base numérica, então `2.1.0-teste.1` e `2.1.0.0` são a mesma versão para fins de novidades e de detecção de atualização.
-- `package-lock.json` mantém `2.1.0` (SemVer).
+- `app_version_base(version)` extrai a base numérica antes do primeiro `-`: `2.1.1.0-teste.1` → `2.1.1.0`.
+- `lib.rs` mantém `version: "2.1.1.0"` e `semver: "2.1.1"` (teste `prototype_info_keeps_public_identity_and_offline_mode`).
+- `src/data/whatsNew.ts` guarda apenas versões públicas de base (`2.1.1.0`, `2.1.0.0`, `2.0.0.0`, `1.0.1.10`, `1.0.1.0`). **Build de teste não recebe entrada própria de novidades**: o gate compara a base numérica, então `2.1.1-teste.1` e `2.1.1.0` são a mesma versão para fins de novidades e de detecção de atualização.
+- `package-lock.json` mantém `2.1.1` (SemVer).
 
 ---
 
