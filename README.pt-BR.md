@@ -38,14 +38,23 @@ O aplicativo se concentra no que realmente faz: gerenciar provedores de IA, rote
 
 ## Capturas de tela
 
-| Tela | Imagem |
-|---|---|
-| Visão geral (tema escuro) | `assets/screenshots/01-overview-dark.png` |
-| Visão geral (tema claro) | `assets/screenshots/02-overview-light.png` |
-| Configurações gerais | `assets/screenshots/03-settings.png` |
-| Gerenciamento de provedores | `assets/screenshots/04-providers.png` |
-| Diagnóstico | `assets/screenshots/05-diagnostics.png` |
-| Dados e backups | `assets/screenshots/06-backups.png` |
+![Visão geral tema escuro](assets/screenshots/01-overview-dark.png)
+*Visão geral — tema escuro*
+
+![Visão geral tema claro](assets/screenshots/02-overview-light.png)
+*Visão geral — tema claro*
+
+![Configurações gerais](assets/screenshots/03-settings.png)
+*Configurações gerais*
+
+![Gerenciamento de provedores](assets/screenshots/04-providers.png)
+*Gerenciamento de provedores*
+
+![Diagnóstico](assets/screenshots/05-diagnostics.png)
+*Diagnóstico*
+
+![Dados e backups](assets/screenshots/06-backups.png)
+*Dados e backups*
 
 ---
 

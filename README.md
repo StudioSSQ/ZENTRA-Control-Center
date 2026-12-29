@@ -38,14 +38,23 @@ The application focuses on what it actually does: manage AI providers, request r
 
 ## Screenshots
 
-| Screen | Image |
-|---|---|
-| Overview (dark theme) | `assets/screenshots/01-overview-dark.png` |
-| Overview (light theme) | `assets/screenshots/02-overview-light.png` |
-| General settings | `assets/screenshots/03-settings.png` |
-| Provider management | `assets/screenshots/04-providers.png` |
-| Diagnostics | `assets/screenshots/05-diagnostics.png` |
-| Data and backups | `assets/screenshots/06-backups.png` |
+![Overview dark theme](assets/screenshots/01-overview-dark.png)
+*Overview — dark theme*
+
+![Overview light theme](assets/screenshots/02-overview-light.png)
+*Overview — light theme*
+
+![General settings](assets/screenshots/03-settings.png)
+*General settings*
+
+![Provider management](assets/screenshots/04-providers.png)
+*Provider management*
+
+![Diagnostics](assets/screenshots/05-diagnostics.png)
+*Diagnostics*
+
+![Data and backups](assets/screenshots/06-backups.png)
+*Data and backups*
 
 ---
 
